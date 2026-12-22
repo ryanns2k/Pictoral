@@ -1,0 +1,55 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Presentation Gardens</title><meta name="theme-color" content="#c2307a">
+<style>
+:root{--bg:#f6f1fb;--card:#fff;--ink:#2a1838;--line:#e3d6ee;--petal:#c2307a;color-scheme:light}
+*{box-sizing:border-box}[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px system-ui,sans-serif;padding:env(safe-area-inset-top) 0 env(safe-area-inset-bottom)}
+main{max-width:560px;margin:auto;padding:16px}h1{font:600 24px Georgia,serif;margin:8px 0}
+button,.b,a{font:inherit;color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:99px;padding:9px 14px;text-decoration:none;cursor:pointer}
+.row{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0;align-items:center}.main{background:var(--petal);color:#fff}
+.slide{aspect-ratio:4/3;border-radius:18px;border:1px solid var(--line);padding:6%;display:flex;flex-direction:column;justify-content:center;gap:3%;text-align:center;overflow:hidden;color:#2a1838;container-type:inline-size}
+.slide b{font:600 8cqw Georgia,serif}.slide p{margin:0;font-size:5cqw;white-space:pre-wrap}.slide img{max-width:100%;min-height:0;flex:1;object-fit:contain}
+input[type=text],textarea{width:100%;font:inherit;padding:10px;margin-top:8px;border-radius:12px;border:1px solid var(--line)}
+.sw{width:36px;height:36px;padding:0}
+#show{position:fixed;inset:0;background:#000;display:grid;place-content:center;padding:12px}
+#show .slide{width:min(100vw - 24px,(100vh - 90px)*4/3)}
+input[type=file]{position:absolute;opacity:0;width:1px}
+</style></head><body><main>
+<a href="index.html">Back to photos</a>
+<h1>🌷 Presentation Gardens</h1>
+<div id="view"></div>
+<div class="row"><button id="prev">Previous</button><span id="count"></span><button id="next">Next</button></div>
+<input type="text" id="title" placeholder="Slide title" aria-label="Slide title">
+<textarea id="body" rows="3" placeholder="Slide text" aria-label="Slide text"></textarea>
+<div class="row" id="colors"></div>
+<div class="row"><label class="b">Add photo<input type="file" id="pic" accept="image/*"></label><button id="nopic">Remove photo</button></div>
+<div class="row"><button id="add">New slide</button><button id="del">Delete slide</button><button class="main" id="play">Present</button></div>
+<p id="msg" role="status"></p>
+</main>
+<div id="show" hidden><div id="stage"></div><div class="row" style="justify-content:center"><button id="back">Previous</button><button id="fwd">Next</button><button id="stop">Close</button></div></div>
+<script>
+const $=i=>document.getElementById(i),KEY='pictoral-gardens';
+const blank=()=>({title:'',body:'',color:'#ffffff',pic:''});
+let slides,n=0;
+try{slides=JSON.parse(localStorage.getItem(KEY))}catch{}
+if(!slides?.length)slides=[blank()];
+function save(){try{localStorage.setItem(KEY,JSON.stringify(slides));$('msg').textContent='Saved on this phone.'}catch{$('msg').textContent='Storage is full, so recent changes aren’t saved. Remove a photo to fix this.'}}
+function make(s){const d=document.createElement('div');d.className='slide';d.style.background=s.color;
+ const t=document.createElement('b'),p=document.createElement('p');t.textContent=s.title;p.textContent=s.body;d.append(t);
+ if(s.pic){const i=new Image();i.src=s.pic;i.alt='';d.append(i)}d.append(p);return d}
+function view(){const s=slides[n];$('view').replaceChildren(make(s));$('stage').replaceChildren(make(s));$('count').textContent=`Slide ${n+1} of ${slides.length}`}
+function load(){$('title').value=slides[n].title;$('body').value=slides[n].body;view()}
+function go(d){n=Math.max(0,Math.min(slides.length-1,n+d));load()}
+for(const k of ['title','body'])$(k).oninput=e=>{slides[n][k]=e.target.value;view();save()};
+for(const [name,c] of [['White','#ffffff'],['Pink','#ffd6e8'],['Lavender','#e6d8ff'],['Sky','#d3ecff'],['Leaf','#d9f2d0'],['Sunny','#fff0b8']]){const b=document.createElement('button');b.className='sw';b.style.background=c;b.setAttribute('aria-label',name+' background');b.onclick=()=>{slides[n].color=c;view();save()};$('colors').append(b)}
+$('pic').onchange=e=>{const f=e.target.files[0],s=slides[n];if(!f)return;e.target.value='';const im=new Image(),u=URL.createObjectURL(f);
+ im.onload=()=>{const k=Math.min(1,900/Math.max(im.width,im.height)),c=document.createElement('canvas');c.width=im.width*k;c.height=im.height*k;c.getContext('2d').drawImage(im,0,0,c.width,c.height);URL.revokeObjectURL(u);s.pic=c.toDataURL('image/jpeg',.8);view();save()};
+ im.onerror=()=>{$('msg').textContent='That photo couldn’t be opened. Try a screenshot of it.'};im.src=u};
+$('nopic').onclick=()=>{slides[n].pic='';view();save()};
+$('add').onclick=()=>{slides.splice(++n,0,blank());load();save()};
+$('del').onclick=()=>{if(!confirm('Delete this slide?'))return;slides.splice(n,1);if(!slides.length)slides=[blank()];go(0);save()};
+$('prev').onclick=$('back').onclick=()=>go(-1);$('next').onclick=$('fwd').onclick=()=>go(1);
+$('play').onclick=()=>{n=0;load();$('show').hidden=false};$('stop').onclick=()=>$('show').hidden=true;
+load();
+</script></body></html>

@@ -30,25 +30,48 @@ h2{font:600 18px Fraunces,Georgia,serif;margin:0 0 8px}
 #ask{width:100%;font:inherit;padding:10px;border-radius:12px;border:1px solid var(--line);background:var(--bg);color:var(--ink);margin-bottom:8px}
 .tip{border-top:1px solid var(--line);padding:10px 0;display:flex;gap:10px;align-items:center}.tip div{flex:1}.tip small{display:block;color:var(--soft)}
 #msg{color:var(--soft);margin:8px 0 0}
-</style></head><body><main>
+#load{position:fixed;inset:0;z-index:9;display:grid;place-content:center;justify-items:center;background:color-mix(in srgb,var(--bg) 88%,transparent)}
+#load svg{width:90px;height:90px;animation:spin 1.4s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+@media (prefers-reduced-motion:reduce){#load svg{animation-duration:6s}}
+#looks button{display:grid;justify-items:center;gap:4px;border-radius:16px;padding:6px;font-size:13px}
+#looks canvas{width:72px;height:72px;border-radius:11px}
+#bubble{background:var(--card);border:2px solid var(--line);border-radius:22px;padding:14px;min-height:76px;font:600 18px/1.4 Fraunces,Georgia,serif}
+#bee{background:none;border:0;padding:0;margin:8px 0;animation:bob 2s ease-in-out infinite}#empty #bee svg{width:110px;height:90px}
+@keyframes bob{50%{transform:translateY(-8px)}}
+@media (prefers-reduced-motion:reduce){#bee{animation:none}}
+#garden{display:flex;justify-content:center;gap:10px}#garden button{border:0;background:none;padding:4px}#empty #garden svg{width:84px;height:84px}
+#gardens{display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:6px;margin-top:16px;padding:12px;border:2px solid var(--line);border-radius:24px;background:var(--card);color:var(--ink);text-decoration:none;font:600 18px Fraunces,Georgia,serif}#gardens span{flex-basis:100%;text-align:center}
+</style></head><body><div id="load" role="status" hidden><p>Loading your photo…</p></div>
+<main>
 <header>
 <svg width="38" height="38" viewBox="-50 -50 100 100" aria-hidden="true" id="logo"><g fill="var(--petal)"><ellipse cy="-27" rx="17" ry="22"/><ellipse cy="-27" rx="17" ry="22" transform="rotate(72)"/><ellipse cy="-27" rx="17" ry="22" transform="rotate(144)"/><ellipse cy="-27" rx="17" ry="22" transform="rotate(216)"/><ellipse cy="-27" rx="17" ry="22" transform="rotate(288)"/></g><circle r="14" fill="#ffc53d"/></svg>
 <h1>Pictoral</h1>
-<label class="pick">Open photo<input type="file" id="file" accept="image/*"></label>
 </header>
-<div id="empty"><div id="big"></div><h2>Let your photo bloom</h2><p>Open a photo to fix the light and color, try a look, or blur parts of it.</p></div>
+<div id="empty">
+<div id="bubble" aria-label="Welcome to Your Garden! Press one of the flowers to get started"><span id="say" aria-hidden="true"></span></div>
+<button id="bee" aria-label="Hear the bee talk"><svg viewBox="0 0 100 80" aria-hidden="true"><g fill="#fff" stroke="#2a1838" stroke-width="2"><ellipse cx="42" cy="22" rx="13" ry="18" transform="rotate(-20 42 22)"/><ellipse cx="62" cy="22" rx="13" ry="18" transform="rotate(20 62 22)"/></g><ellipse cx="50" cy="50" rx="34" ry="24" fill="#ffc53d" stroke="#2a1838" stroke-width="3"/><path d="M42 28v44M57 27v46" stroke="#2a1838" stroke-width="8"/><g fill="#2a1838"><circle cx="70" cy="45" r="3.5"/><path d="M16 46L5 50l11 5z"/></g><path d="M66 56q6 5 12 0" fill="none" stroke="#2a1838" stroke-width="2.5"/></svg></button>
+<div id="garden"></div>
+<label class="pick">Upload a photo<input type="file" id="file" accept="image/*"></label><p></p></div>
 <div id="editor" hidden>
 <canvas id="cv" aria-label="Your photo"></canvas>
-<div class="row"><button class="main" id="auto">Auto fix</button><button id="before">Hold for original</button><button id="blurbtn" aria-expanded="false">Blur</button><button id="filterbtn" aria-expanded="false">Filters</button><button id="rot">Rotate</button><button id="reset">Reset</button><button id="save" hidden>Save photo</button></div>
+<div class="row"><button id="again">New photo</button><button class="main" id="auto">Auto fix</button><button id="before">Hold for original</button><button id="blurbtn" aria-expanded="false">Blur</button><button id="filterbtn" aria-expanded="false">Filters</button><button id="rot">Rotate</button><button id="reset">Reset</button><button id="save" hidden>Save photo</button></div>
 <div class="row" id="looks" hidden></div>
 <section id="blurbox" hidden></section>
 <section id="sliders"></section>
 <p id="msg" role="status"></p>
 </div>
+<a id="gardens" href="gardens.html"><svg viewBox="-50 -50 100 100" width="44" height="44" aria-hidden="true"><ellipse cy="-26" rx="7" ry="21" fill="#fff" stroke="#8a6f9c" transform="rotate(0)"/><ellipse cy="-26" rx="7" ry="21" fill="#fff" stroke="#8a6f9c" transform="rotate(30)"/><ellipse cy="-26" rx="7" ry="21" fill="#fff" stroke="#8a6f9c" transform="rotate(60)"/><ellipse cy="-26" rx="7" ry="21" fill="#fff" stroke="#8a6f9c" transform="rotate(90)"/><ellipse cy="-26" rx="7" ry="21" fill="#fff" stroke="#8a6f9c" transform="rotate(120)"/><ellipse cy="-26" rx="7" ry="21" fill="#fff" stroke="#8a6f9c" transform="rotate(150)"/><ellipse cy="-26" rx="7" ry="21" fill="#fff" stroke="#8a6f9c" transform="rotate(180)"/><ellipse cy="-26" rx="7" ry="21" fill="#fff" stroke="#8a6f9c" transform="rotate(210)"/><ellipse cy="-26" rx="7" ry="21" fill="#fff" stroke="#8a6f9c" transform="rotate(240)"/><ellipse cy="-26" rx="7" ry="21" fill="#fff" stroke="#8a6f9c" transform="rotate(270)"/><ellipse cy="-26" rx="7" ry="21" fill="#fff" stroke="#8a6f9c" transform="rotate(300)"/><ellipse cy="-26" rx="7" ry="21" fill="#fff" stroke="#8a6f9c" transform="rotate(330)"/><circle r="14" fill="#ffc53d"/></svg><svg viewBox="-50 -50 100 100" width="44" height="44" aria-hidden="true"><path d="M0 10V48" stroke="#2f7d3f" stroke-width="7"/><path d="M-27-38L-13-22L0-44L13-22L27-38Q36 14 0 14Q-36 14-27-38Z" fill="#e5383b"/></svg><svg viewBox="-50 -50 100 100" width="44" height="44" aria-hidden="true"><ellipse cy="-28" rx="7" ry="20" fill="#f7b500" stroke="#8a6f9c" transform="rotate(0)"/><ellipse cy="-28" rx="7" ry="20" fill="#f7b500" stroke="#8a6f9c" transform="rotate(22)"/><ellipse cy="-28" rx="7" ry="20" fill="#f7b500" stroke="#8a6f9c" transform="rotate(45)"/><ellipse cy="-28" rx="7" ry="20" fill="#f7b500" stroke="#8a6f9c" transform="rotate(67)"/><ellipse cy="-28" rx="7" ry="20" fill="#f7b500" stroke="#8a6f9c" transform="rotate(90)"/><ellipse cy="-28" rx="7" ry="20" fill="#f7b500" stroke="#8a6f9c" transform="rotate(112)"/><ellipse cy="-28" rx="7" ry="20" fill="#f7b500" stroke="#8a6f9c" transform="rotate(135)"/><ellipse cy="-28" rx="7" ry="20" fill="#f7b500" stroke="#8a6f9c" transform="rotate(157)"/><ellipse cy="-28" rx="7" ry="20" fill="#f7b500" stroke="#8a6f9c" transform="rotate(180)"/><ellipse cy="-28" rx="7" ry="20" fill="#f7b500" stroke="#8a6f9c" transform="rotate(202)"/><ellipse cy="-28" rx="7" ry="20" fill="#f7b500" stroke="#8a6f9c" transform="rotate(225)"/><ellipse cy="-28" rx="7" ry="20" fill="#f7b500" stroke="#8a6f9c" transform="rotate(247)"/><ellipse cy="-28" rx="7" ry="20" fill="#f7b500" stroke="#8a6f9c" transform="rotate(270)"/><ellipse cy="-28" rx="7" ry="20" fill="#f7b500" stroke="#8a6f9c" transform="rotate(292)"/><ellipse cy="-28" rx="7" ry="20" fill="#f7b500" stroke="#8a6f9c" transform="rotate(315)"/><ellipse cy="-28" rx="7" ry="20" fill="#f7b500" stroke="#8a6f9c" transform="rotate(337)"/><circle r="21" fill="#6b3f1d"/></svg><span>Presentation Gardens</span></a>
 </main>
 <script>
 const $=i=>document.getElementById(i),cv=$('cv'),cx=cv.getContext('2d',{willReadFrequently:true});
-const big=$('logo').cloneNode(true);big.removeAttribute('id');big.removeAttribute('width');big.removeAttribute('height');$('big').append(big);
+const big=$('logo').cloneNode(true);big.removeAttribute('id');big.removeAttribute('width');big.removeAttribute('height');const hello=$('bubble').getAttribute('aria-label');
+if(matchMedia('(prefers-reduced-motion:reduce)').matches)$('say').textContent=hello;
+else{let i=0;const t=setInterval(()=>{$('say').textContent=hello.slice(0,++i);if(i>=hello.length)clearInterval(t)},45)}
+$('bee').onclick=()=>{if(!window.speechSynthesis)return;speechSynthesis.cancel();const s=new SpeechSynthesisUtterance(hello);s.pitch=1.6;speechSynthesis.speak(s)};
+for(const [name,color] of [['pink','#e8559a'],['purple','#8e44c9'],['orange','#f77f00']]){const b=document.createElement('button'),f=big.cloneNode(true);f.querySelector('g').setAttribute('fill',color);b.setAttribute('aria-label','Open a photo ('+name+' flower)');b.append(f);b.onclick=()=>$('file').click();$('garden').append(b)}
+$('gardens').onclick=()=>!img||confirm('Leave the photo editor? Unsaved photo changes will be lost.');
+$('again').onclick=()=>$('file').click();
 const KEYS={brightness:'Brightness',contrast:'Contrast',saturation:'Color',warmth:'Warmth',shadows:'Shadows',sharpness:'Sharpen',vignette:'Vignette',blur:'Blur'};
 const LOOKS={Natural:{},Bloom:{brightness:8,saturation:18,warmth:8,shadows:15},Golden:{warmth:35,contrast:8,saturation:10,vignette:20},Crisp:{contrast:20,sharpness:40,saturation:8},Film:{contrast:-10,saturation:-20,warmth:12,shadows:25,vignette:25},Mono:{saturation:-100,contrast:18},Cool:{warmth:-30,contrast:8},Vivid:{saturation:40,contrast:12},Faded:{contrast:-25,shadows:35,saturation:-10},Noir:{saturation:-100,contrast:40,vignette:45},Sunset:{warmth:55,saturation:22,contrast:10,brightness:-4},Peachy:{warmth:25,brightness:12,contrast:-8,shadows:20},Arctic:{warmth:-55,brightness:8,saturation:-12,contrast:12},Moody:{brightness:-18,contrast:22,saturation:-25,vignette:40},Pop:{saturation:60,contrast:28,sharpness:25},Pastel:{brightness:18,contrast:-28,saturation:12,shadows:30},Vintage:{warmth:30,saturation:-35,contrast:-12,shadows:35,vignette:35},Sepia:{saturation:-85,warmth:60,contrast:5},Airy:{brightness:22,contrast:-10,shadows:35,saturation:-5},Drama:{contrast:45,saturation:-10,sharpness:45,vignette:30},Forest:{warmth:-12,saturation:20,contrast:15,brightness:-8},Dreamy:{brightness:14,contrast:-22,warmth:12,saturation:8,shadows:28},Silver:{saturation:-100,brightness:14,contrast:-10,shadows:30},Night:{shadows:65,brightness:10,contrast:8,warmth:-10}};
 let img=null,v={},turn=0,orig=false,queued=false,part=false,strokes=[],line=null;
@@ -101,10 +124,16 @@ function paint(c,x,max,edit){
  x.putImageData(d,0,0)}
 function draw(){if(!img||queued)return;queued=true;requestAnimationFrame(()=>{queued=false;paint(cv,cx,1100,!orig)})}
 
-$('file').onchange=e=>{const f=e.target.files[0];if(!f)return;const u=URL.createObjectURL(f),im=new Image();
-im.onload=()=>{URL.revokeObjectURL(u);img=im;turn=0;strokes=[];part=false;sync();$('empty').hidden=true;$('editor').hidden=false;$('tips').textContent='';$('msg').textContent='';set({blur:0})};
-im.onerror=()=>{URL.revokeObjectURL(u);$('empty').hidden=false;$('editor').hidden=true;$('empty').querySelector('p').textContent='That file couldn’t be opened. Try a JPEG or PNG.'};
-im.src=u;e.target.value=''};
+const flower=big.cloneNode(true);$('load').prepend(flower);
+$('file').onchange=async e=>{const f=e.target.files[0];if(!f)return;e.target.value='';
+$('load').hidden=false;const u=URL.createObjectURL(f);
+try{const im=new Image();await new Promise((ok,no)=>{im.onload=ok;im.onerror=no;im.src=u});
+const s=Math.min(1,2400/Math.max(im.width,im.height)),c=document.createElement('canvas');
+c.width=Math.round(im.width*s);c.height=Math.round(im.height*s);c.getContext('2d').drawImage(im,0,0,c.width,c.height);
+img=c;turn=0;strokes=[];part=false;sync();$('empty').hidden=true;$('editor').hidden=false;$('msg').textContent='';set({blur:0});
+await new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r)))}
+catch{$('empty').hidden=false;$('editor').hidden=true;$('empty').querySelector('p').textContent='That file couldn’t be opened. If it’s a HEIC or RAW file, take a screenshot of it and open that.'}
+finally{URL.revokeObjectURL(u);$('load').hidden=true}};
 
 $('auto').onclick=()=>{const c=document.createElement('canvas'),x=c.getContext('2d');paint(c,x,200,false);
 const p=x.getImageData(0,0,c.width,c.height).data,L=[];let rs=0,bs=0;
@@ -120,6 +149,17 @@ bf.style.userSelect=bf.style.webkitUserSelect='none';
 $('rot').onclick=()=>{turn=(turn+1)%4;draw()};
 $('reset').onclick=()=>{turn=0;strokes=[];part=false;sync();set({blur:0});$('msg').textContent=''};
 
+(()=>{const f=document.createElement('canvas');f.width=f.height=144;const g=f.getContext('2d');
+const oval=(x,y,a,b,r,c)=>{g.fillStyle=c;g.beginPath();g.ellipse(x,y,a,b,r,0,7);g.fill()};
+const colors=['#e8559a','#e5383b','#f77f00','#8e44c9','#3a56d4','#ffffff','#ff8fab','#b5179e'];
+const bloom=color=>{g.fillStyle='#8fc7ee';g.fillRect(0,0,144,144);g.fillStyle='#4e9a51';g.fillRect(0,100,144,44);g.fillRect(69,70,6,60);
+oval(52,108,22,9,.5,'#2f7d3f');oval(92,100,22,9,-.5,'#2f7d3f');
+for(let i=0;i<6;i++){const a=i*Math.PI/3;oval(72+27*Math.cos(a),62+27*Math.sin(a),23,15,a,color)}
+oval(72,62,16,16,0,'#ffc53d');};
+const old=[img,v,turn,part];img=f;turn=0;part=false;
+[...$('looks').children].forEach((b,n)=>{bloom(colors[n%colors.length]);v={};for(const k in KEYS)v[k]=clamp(k,LOOKS[b.textContent][k]);
+const c=document.createElement('canvas');c.setAttribute('aria-hidden','true');paint(c,c.getContext('2d'),144,true);b.prepend(c)});
+[img,v,turn,part]=old})();
 $('save').hidden=false;
 $('save').onclick=()=>{$('msg').textContent='Preparing your photo…';
 const c=document.createElement('canvas');paint(c,c.getContext('2d',{willReadFrequently:true}),2400,true);
