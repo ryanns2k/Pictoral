@@ -1,0 +1,130 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Pictoral</title>
+<link rel="manifest" href="manifest.json"><link rel="apple-touch-icon" href="icon-180.png"><meta name="theme-color" content="#c2307a">
+<meta name="claude:search" content="Pictoral is a photo editor with a flower icon. Open a photo, auto-fix it, apply looks and sliders, blur parts with a pencil, and save the result.">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:wght@600&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#f6f1fb;--card:#fff;--ink:#2a1838;--soft:#6e5c7d;--petal:#c2307a;--on:#fff;--line:#e3d6ee}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]){--bg:#1b1023;--card:#2a1a35;--ink:#f5ebfb;--soft:#bba8ca;--petal:#ff8fc4;--on:#2a0a1b;--line:#43304f;color-scheme:dark}}
+:root[data-theme=dark]{--bg:#1b1023;--card:#2a1a35;--ink:#f5ebfb;--soft:#bba8ca;--petal:#ff8fc4;--on:#2a0a1b;--line:#43304f;color-scheme:dark}
+:root{box-sizing:border-box;padding:env(safe-area-inset-top,0) 0 env(safe-area-inset-bottom,0)}
+*{box-sizing:inherit}[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.45 system-ui,sans-serif}
+main{max-width:560px;margin:auto;padding:16px}
+header{display:flex;align-items:center;gap:10px;margin-bottom:14px}
+h1{font:600 28px Fraunces,Georgia,serif;margin:0;flex:1}
+button,.pick{font:inherit;border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:99px;padding:9px 15px;cursor:pointer}
+.main{background:var(--petal);color:var(--on);border-color:var(--petal);font-weight:600}
+button:focus-visible,input:focus-visible,.pick:focus-within{outline:3px solid var(--petal);outline-offset:2px}
+.pick input{position:absolute;opacity:0;width:1px}
+#empty{text-align:center;padding:48px 20px;border:2px dashed var(--line);border-radius:28px}
+#empty svg{width:130px;height:130px}#empty p{color:var(--soft)}
+canvas{display:block;max-width:100%;max-height:55vh;margin:auto;border-radius:14px}
+.row{display:flex;gap:8px;overflow-x:auto;padding:10px 2px}.row>*{flex:none}
+label.s{display:grid;grid-template-columns:90px 1fr 36px;align-items:center;gap:8px}
+input[type=range]{width:100%;accent-color:var(--petal)}
+section{background:var(--card);border-radius:18px;padding:14px;margin-top:10px}
+h2{font:600 18px Fraunces,Georgia,serif;margin:0 0 8px}
+#ask{width:100%;font:inherit;padding:10px;border-radius:12px;border:1px solid var(--line);background:var(--bg);color:var(--ink);margin-bottom:8px}
+.tip{border-top:1px solid var(--line);padding:10px 0;display:flex;gap:10px;align-items:center}.tip div{flex:1}.tip small{display:block;color:var(--soft)}
+#msg{color:var(--soft);margin:8px 0 0}
+</style></head><body><main>
+<header>
+<svg width="38" height="38" viewBox="-50 -50 100 100" aria-hidden="true" id="logo"><g fill="var(--petal)"><ellipse cy="-27" rx="17" ry="22"/><ellipse cy="-27" rx="17" ry="22" transform="rotate(72)"/><ellipse cy="-27" rx="17" ry="22" transform="rotate(144)"/><ellipse cy="-27" rx="17" ry="22" transform="rotate(216)"/><ellipse cy="-27" rx="17" ry="22" transform="rotate(288)"/></g><circle r="14" fill="#ffc53d"/></svg>
+<h1>Pictoral</h1>
+<label class="pick">Open photo<input type="file" id="file" accept="image/*"></label>
+</header>
+<div id="empty"><div id="big"></div><h2>Let your photo bloom</h2><p>Open a photo to fix the light and color, try a look, or blur parts of it.</p></div>
+<div id="editor" hidden>
+<canvas id="cv" aria-label="Your photo"></canvas>
+<div class="row"><button class="main" id="auto">Auto fix</button><button id="before">Hold for original</button><button id="blurbtn" aria-expanded="false">Blur</button><button id="filterbtn" aria-expanded="false">Filters</button><button id="rot">Rotate</button><button id="reset">Reset</button><button id="save" hidden>Save photo</button></div>
+<div class="row" id="looks" hidden></div>
+<section id="blurbox" hidden></section>
+<section id="sliders"></section>
+<p id="msg" role="status"></p>
+</div>
+</main>
+<script>
+const $=i=>document.getElementById(i),cv=$('cv'),cx=cv.getContext('2d',{willReadFrequently:true});
+const big=$('logo').cloneNode(true);big.removeAttribute('id');big.removeAttribute('width');big.removeAttribute('height');$('big').append(big);
+const KEYS={brightness:'Brightness',contrast:'Contrast',saturation:'Color',warmth:'Warmth',shadows:'Shadows',sharpness:'Sharpen',vignette:'Vignette',blur:'Blur'};
+const LOOKS={Natural:{},Bloom:{brightness:8,saturation:18,warmth:8,shadows:15},Golden:{warmth:35,contrast:8,saturation:10,vignette:20},Crisp:{contrast:20,sharpness:40,saturation:8},Film:{contrast:-10,saturation:-20,warmth:12,shadows:25,vignette:25},Mono:{saturation:-100,contrast:18},Cool:{warmth:-30,contrast:8},Vivid:{saturation:40,contrast:12},Faded:{contrast:-25,shadows:35,saturation:-10},Noir:{saturation:-100,contrast:40,vignette:45},Sunset:{warmth:55,saturation:22,contrast:10,brightness:-4},Peachy:{warmth:25,brightness:12,contrast:-8,shadows:20},Arctic:{warmth:-55,brightness:8,saturation:-12,contrast:12},Moody:{brightness:-18,contrast:22,saturation:-25,vignette:40},Pop:{saturation:60,contrast:28,sharpness:25},Pastel:{brightness:18,contrast:-28,saturation:12,shadows:30},Vintage:{warmth:30,saturation:-35,contrast:-12,shadows:35,vignette:35},Sepia:{saturation:-85,warmth:60,contrast:5},Airy:{brightness:22,contrast:-10,shadows:35,saturation:-5},Drama:{contrast:45,saturation:-10,sharpness:45,vignette:30},Forest:{warmth:-12,saturation:20,contrast:15,brightness:-8},Dreamy:{brightness:14,contrast:-22,warmth:12,saturation:8,shadows:28},Silver:{saturation:-100,brightness:14,contrast:-10,shadows:30},Night:{shadows:65,brightness:10,contrast:8,warmth:-10}};
+let img=null,v={},turn=0,orig=false,queued=false,part=false,strokes=[],line=null;
+const clamp=(k,n)=>Math.max(k=='sharpness'||k=='vignette'||k=='blur'?0:-100,Math.min(100,Math.round(+n)||0));
+
+for(const k in KEYS){const l=document.createElement('label');l.className='s';
+l.innerHTML=`<span>${KEYS[k]}</span><input type="range" id="r_${k}" min="${clamp(k,-100)}" max="100" value="0"><output id="o_${k}">0</output>`;
+$('sliders').append(l);l.querySelector('input').oninput=e=>{v[k]=+e.target.value;$('o_'+k).value=v[k];draw()}}
+function set(n){const keep=v.blur;v={};for(const k in KEYS){v[k]=clamp(k,k=='blur'&&n.blur==null?keep:n[k]);$('r_'+k).value=v[k];$('o_'+k).value=v[k]}draw()}
+for(const n in LOOKS){const b=document.createElement('button');b.textContent=n;b.onclick=()=>set({...LOOKS[n],blur:v.blur});$('looks').append(b)}
+$('blurbox').append($('r_blur').parentNode);
+$('blurbox').insertAdjacentHTML('beforeend','<div class="row"><button id="whole">Whole photo</button><button id="pencil">✏️ Pencil</button><button id="undo">Undo stroke</button><button id="clear">Clear</button></div><label class="s"><span>Pencil size</span><input type="range" id="size" min="2" max="20" value="7"></label>');
+function sync(){for(const [id,on] of [['whole',!part],['pencil',part]]){$(id).classList.toggle('main',on);$(id).setAttribute('aria-pressed',on)}cv.style.touchAction=part&&!$('blurbox').hidden?'none':'auto'}
+$('whole').onclick=()=>{part=false;sync();draw()};
+$('pencil').onclick=()=>{part=true;if(!v.blur){v.blur=30;$('r_blur').value=$('o_blur').value=30}sync();draw();$('msg').textContent='Draw on the photo where you want blur.'};
+$('undo').onclick=()=>{strokes.pop();draw()};$('clear').onclick=()=>{strokes=[];draw()};
+function point(e){const b=cv.getBoundingClientRect();let x=(e.clientX-b.left)/b.width-.5,y=(e.clientY-b.top)/b.height-.5;for(let i=0;i<turn;i++)[x,y]=[y,-x];return [x+.5,y+.5]}
+cv.onpointerdown=e=>{if(!part||$('blurbox').hidden)return;cv.setPointerCapture(e.pointerId);line={size:$('size').value/100,pts:[point(e)]};strokes.push(line);draw()};
+cv.onpointermove=e=>{if(line){line.pts.push(point(e));draw()}};
+cv.onpointerup=cv.onpointercancel=()=>{line=null};
+sync();
+for(const [btn,box] of [['blurbtn','blurbox'],['filterbtn','looks']])$(btn).onclick=()=>{$(box).hidden=!$(box).hidden;$(btn).setAttribute('aria-expanded',!$(box).hidden);sync();if(btn=='blurbtn'&&!$(box).hidden&&!v.blur){v.blur=30;$('r_blur').value=$('o_blur').value=30;draw()}};
+function smooth(p,lines,len,next,step,r){const t=new Float32Array(len),n=2*r+1,at=i=>t[i<0?0:i>=len?len-1:i];
+ for(let l=0;l<lines;l++)for(let j=0;j<3;j++){const o=l*next+j;for(let i=0;i<len;i++)t[i]=p[o+i*step];
+  let s=0;for(let i=-r;i<=r;i++)s+=at(i);
+  for(let i=0;i<len;i++){p[o+i*step]=s/n;s+=at(i+r+1)-at(i-r)}}}
+
+function paint(c,x,max,edit){
+ const s=Math.min(1,max/Math.max(img.width,img.height)),w=Math.round(img.width*s),h=Math.round(img.height*s),side=turn%2;
+ c.width=side?h:w;c.height=side?w:h;
+ x.save();x.translate(c.width/2,c.height/2);x.rotate(turn*Math.PI/2);x.drawImage(img,-w/2,-h/2,w,h);x.restore();
+ if(!edit)return;
+ const W=c.width,H=c.height,d=x.getImageData(0,0,W,H),p=d.data;
+ if(v.sharpness){const src=p.slice(),a=v.sharpness/200,R=W*4;
+  for(let y=1;y<H-1;y++)for(let q=(y*W+1)*4,e=q+(W-2)*4;q<e;q+=4)for(let j=0;j<3;j++){const i=q+j;p[i]=src[i]+a*(4*src[i]-src[i-4]-src[i+4]-src[i-R]-src[i+R])}}
+ if(v.blur){const r=Math.max(1,Math.round(v.blur/100*Math.max(W,H)*.015));
+  const sharp=part?p.slice():null;
+  for(let k=0;k<2;k++){smooth(p,H,W,W*4,4,r);smooth(p,W,H,4,W*4,r)}
+  if(part){const m=document.createElement('canvas');m.width=W;m.height=H;const g=m.getContext('2d',{willReadFrequently:true});
+   g.translate(W/2,H/2);g.rotate(turn*Math.PI/2);g.lineCap=g.lineJoin='round';
+   for(const s of strokes){g.lineWidth=s.size*Math.max(w,h);g.beginPath();s.pts.forEach(([a,b],i)=>{const X=(a-.5)*w,Y=(b-.5)*h;if(!i)g.moveTo(X,Y);g.lineTo(X+.01,Y)});g.stroke()}
+   const a=g.getImageData(0,0,W,H).data;
+   for(let i=0;i<p.length;i+=4){const f=a[i+3]/255;for(let j=0;j<3;j++)p[i+j]=sharp[i+j]+(p[i+j]-sharp[i+j])*f}}}
+ const br=v.brightness*.8,co=1+v.contrast/140,sa=1+v.saturation/100,wa=v.warmth*.4,sh=v.shadows*.7,vg=v.vignette/100;
+ for(let i=0,n=0;i<p.length;i+=4,n++){
+  let r=p[i],g=p[i+1],b=p[i+2];const l=.3*r+.59*g+.11*b,dark=1-l/255,lift=br+sh*dark*dark;
+  r=(l+(r-l)*sa-128)*co+128+lift+wa;g=(l+(g-l)*sa-128)*co+128+lift;b=(l+(b-l)*sa-128)*co+128+lift-wa;
+  if(vg){const dx=(n%W)/W-.5,dy=(n/W|0)/H-.5,f=1-vg*(dx*dx+dy*dy)*1.6;r*=f;g*=f;b*=f}
+  p[i]=r;p[i+1]=g;p[i+2]=b}
+ x.putImageData(d,0,0)}
+function draw(){if(!img||queued)return;queued=true;requestAnimationFrame(()=>{queued=false;paint(cv,cx,1100,!orig)})}
+
+$('file').onchange=e=>{const f=e.target.files[0];if(!f)return;const u=URL.createObjectURL(f),im=new Image();
+im.onload=()=>{URL.revokeObjectURL(u);img=im;turn=0;strokes=[];part=false;sync();$('empty').hidden=true;$('editor').hidden=false;$('tips').textContent='';$('msg').textContent='';set({blur:0})};
+im.onerror=()=>{URL.revokeObjectURL(u);$('empty').hidden=false;$('editor').hidden=true;$('empty').querySelector('p').textContent='That file couldn’t be opened. Try a JPEG or PNG.'};
+im.src=u;e.target.value=''};
+
+$('auto').onclick=()=>{const c=document.createElement('canvas'),x=c.getContext('2d');paint(c,x,200,false);
+const p=x.getImageData(0,0,c.width,c.height).data,L=[];let rs=0,bs=0;
+for(let i=0;i<p.length;i+=4){L.push(.3*p[i]+.59*p[i+1]+.11*p[i+2]);rs+=p[i];bs+=p[i+2]}
+L.sort((a,b)=>a-b);const n=L.length,mid=L[n>>1],range=L[n*.95|0]-L[n*.05|0];
+set({brightness:(120-mid)*.45,contrast:Math.max(0,(200-range)*.3),shadows:Math.max(0,(110-mid)*.4),warmth:(bs-rs)/n*.5,saturation:10,sharpness:20});
+$('msg').textContent='Auto fix applied. Fine-tune with the sliders.'};
+
+const hold=on=>{orig=on;draw()},bf=$('before');
+bf.onpointerdown=()=>hold(true);bf.onpointerup=bf.onpointerleave=bf.onpointercancel=()=>hold(false);
+bf.onkeydown=e=>{if(e.key==' ')hold(true)};bf.onkeyup=()=>hold(false);bf.oncontextmenu=e=>e.preventDefault();
+bf.style.userSelect=bf.style.webkitUserSelect='none';
+$('rot').onclick=()=>{turn=(turn+1)%4;draw()};
+$('reset').onclick=()=>{turn=0;strokes=[];part=false;sync();set({blur:0});$('msg').textContent=''};
+
+$('save').hidden=false;
+$('save').onclick=()=>{$('msg').textContent='Preparing your photo…';
+const c=document.createElement('canvas');paint(c,c.getContext('2d',{willReadFrequently:true}),2400,true);
+c.toBlob(async b=>{const f=new File([b],'pictoral.jpg',{type:'image/jpeg'});
+if(navigator.canShare?.({files:[f]})){try{await navigator.share({files:[f]});$('msg').textContent='';return}catch(e){if(e.name=='AbortError'){$('msg').textContent='';return}}}
+const l=document.createElement('a');l.href=URL.createObjectURL(f);l.download=f.name;l.click();setTimeout(()=>URL.revokeObjectURL(l.href),10000);$('msg').textContent='Photo downloaded.'},'image/jpeg',.92)};
+if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js');
+</script></body></html>
