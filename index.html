@@ -51,8 +51,18 @@ h2{font:600 18px Fraunces,Georgia,serif;margin:0 0 8px}
 @keyframes out{from{opacity:0;transform:translateY(-70px) scale(.3)}}
 @keyframes away{to{opacity:0;visibility:hidden}}
 @media (prefers-reduced-motion:reduce){#splash svg,#splash b{animation:none}}
+body{touch-action:manipulation}#cv{user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent}button:disabled{opacity:.4}
+#mock{position:fixed;inset:0;z-index:15;background:#000;display:flex;flex-direction:column;align-items:center;justify-content:center}
+#frame{position:relative;width:min(92vw,(100vh - 110px)*9/16);aspect-ratio:9/16;background:#000;color:#fff;border-radius:16px;overflow:hidden;font-size:14px;text-shadow:0 1px 3px #000}
+#shot{width:100%;height:100%;display:block}#chrome span{position:absolute;left:12px;right:12px}#chrome .top{top:20px}#chrome .end{bottom:16px}#chrome .mid{text-align:center}
+#chrome .side{left:auto;bottom:80px;text-align:center;font-size:26px;line-height:2}#chrome .bar{position:absolute;top:8px;left:10px;right:10px;height:3px;background:#fff;border-radius:3px}
+#frame.post{width:min(92vw,(100vh - 230px)*4/5);aspect-ratio:auto;background:#fff;color:#111;text-shadow:none}.post #shot{aspect-ratio:4/5;height:auto;background:#000}.post #chrome span{position:static;display:block;padding:10px 12px}.post #chrome .top{position:absolute;top:0}.post #frame{overflow:hidden}
+.post #shot{margin-top:40px}
+#rave{position:fixed;inset:0;z-index:16;background:#0b0a22;color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:8px}#stage{width:min(100%,(100vh - 130px)*3/4);max-height:none;border-radius:16px}
 </style></head><body><div id="load" role="status" hidden><p>Loading your photo…</p></div>
 <div id="splash" aria-hidden="true"><svg viewBox="-50 -50 100 100"><g fill="#c2307a"><ellipse cy="-27" rx="17" ry="22" transform="rotate(0)"/><ellipse cy="-27" rx="17" ry="22" transform="rotate(72)"/><ellipse cy="-27" rx="17" ry="22" transform="rotate(144)"/><ellipse cy="-27" rx="17" ry="22" transform="rotate(216)"/><ellipse cy="-27" rx="17" ry="22" transform="rotate(288)"/></g><circle r="14" fill="#ffc53d"/></svg><b>Pictoral</b></div>
+<div id="mock" role="dialog" aria-label="Social preview" hidden><div id="frame"><img id="shot" alt="Your photo in the preview"><div id="chrome"></div></div><div class="row"><button id="fit">Show whole photo</button><button id="shut">Close</button></div></div>
+<div id="rave" role="dialog" aria-label="Bee Rave" hidden><canvas id="stage" aria-label="Bugs on a garden stage"></canvas><p id="hear" role="status"></p><div class="row"><button id="listen" class="main">Start listening</button><button id="leave">Close</button></div></div>
 <main>
 <header>
 <svg width="38" height="38" viewBox="-50 -50 100 100" aria-hidden="true" id="logo"><g fill="var(--petal)"><ellipse cy="-27" rx="17" ry="22"/><ellipse cy="-27" rx="17" ry="22" transform="rotate(72)"/><ellipse cy="-27" rx="17" ry="22" transform="rotate(144)"/><ellipse cy="-27" rx="17" ry="22" transform="rotate(216)"/><ellipse cy="-27" rx="17" ry="22" transform="rotate(288)"/></g><circle r="14" fill="#ffc53d"/></svg>
@@ -67,12 +77,16 @@ h2{font:600 18px Fraunces,Georgia,serif;margin:0 0 8px}
 <details id="mine"><summary>🌷 Your Garden</summary><p id="none">Photos you work on are planted here.</p><div id="plots"></div></details>
 <div id="editor" hidden>
 <canvas id="cv" aria-label="Your photo"></canvas>
-<div class="row"><button id="home">Home</button><button id="again">New photo</button><button class="main" id="auto">Auto fix</button><button id="before">Hold for original</button><button id="blurbtn" aria-expanded="false">Blur</button><button id="filterbtn" aria-expanded="false">Filters</button><button id="rot">Rotate</button><button id="reset">Reset</button><button id="save" hidden>Save photo</button></div>
+<div class="row" style="justify-content:center"><button id="back" disabled>↶ Undo</button><button id="forward" disabled>↷ Redo</button></div>
+<div class="row"><button id="home">Home</button><button id="again">New photo</button><button class="main" id="auto">Auto fix</button><button id="before">Hold for original</button><button id="fixbtn" aria-pressed="false">Blemish fix</button><button id="blurbtn" aria-expanded="false">Blur</button><button id="filterbtn" aria-expanded="false">Filters</button><button id="rot">Rotate</button><button id="reset">Reset</button><button id="save" hidden>Save photo</button></div>
+<section id="fixbox" hidden><p>Tap each spot on the photo.</p><label class="s"><span>Spot size</span><input type="range" id="spot" min="5" max="50" value="15"></label><div class="row"><button id="unspot">Undo spot</button></div></section>
 <div class="row" id="looks" hidden></div>
 <section id="blurbox" hidden></section>
+<div class="row" id="previews"><button data-p="story">Instagram Story preview</button><button data-p="post">Instagram Post preview</button><button data-p="tiktok">TikTok Picture preview</button></div>
 <section id="sliders"></section>
 <p id="msg" role="status"></p>
 </div>
+<button id="ravebtn" class="main" style="display:block;width:100%;margin-top:16px">🐝 Bee Rave 🎶</button>
 <a id="gardens" href="gardens.html"><svg viewBox="-50 -50 100 100" width="44" height="44" aria-hidden="true"><ellipse cy="-26" rx="7" ry="21" fill="#fff" stroke="#8a6f9c" transform="rotate(0)"/><ellipse cy="-26" rx="7" ry="21" fill="#fff" stroke="#8a6f9c" transform="rotate(30)"/><ellipse cy="-26" rx="7" ry="21" fill="#fff" stroke="#8a6f9c" transform="rotate(60)"/><ellipse cy="-26" rx="7" ry="21" fill="#fff" stroke="#8a6f9c" transform="rotate(90)"/><ellipse cy="-26" rx="7" ry="21" fill="#fff" stroke="#8a6f9c" transform="rotate(120)"/><ellipse cy="-26" rx="7" ry="21" fill="#fff" stroke="#8a6f9c" transform="rotate(150)"/><ellipse cy="-26" rx="7" ry="21" fill="#fff" stroke="#8a6f9c" transform="rotate(180)"/><ellipse cy="-26" rx="7" ry="21" fill="#fff" stroke="#8a6f9c" transform="rotate(210)"/><ellipse cy="-26" rx="7" ry="21" fill="#fff" stroke="#8a6f9c" transform="rotate(240)"/><ellipse cy="-26" rx="7" ry="21" fill="#fff" stroke="#8a6f9c" transform="rotate(270)"/><ellipse cy="-26" rx="7" ry="21" fill="#fff" stroke="#8a6f9c" transform="rotate(300)"/><ellipse cy="-26" rx="7" ry="21" fill="#fff" stroke="#8a6f9c" transform="rotate(330)"/><circle r="14" fill="#ffc53d"/></svg><svg viewBox="-50 -50 100 100" width="44" height="44" aria-hidden="true"><path d="M0 10V48" stroke="#2f7d3f" stroke-width="7"/><path d="M-27-38L-13-22L0-44L13-22L27-38Q36 14 0 14Q-36 14-27-38Z" fill="#e5383b"/></svg><svg viewBox="-50 -50 100 100" width="44" height="44" aria-hidden="true"><ellipse cy="-28" rx="7" ry="20" fill="#f7b500" stroke="#8a6f9c" transform="rotate(0)"/><ellipse cy="-28" rx="7" ry="20" fill="#f7b500" stroke="#8a6f9c" transform="rotate(22)"/><ellipse cy="-28" rx="7" ry="20" fill="#f7b500" stroke="#8a6f9c" transform="rotate(45)"/><ellipse cy="-28" rx="7" ry="20" fill="#f7b500" stroke="#8a6f9c" transform="rotate(67)"/><ellipse cy="-28" rx="7" ry="20" fill="#f7b500" stroke="#8a6f9c" transform="rotate(90)"/><ellipse cy="-28" rx="7" ry="20" fill="#f7b500" stroke="#8a6f9c" transform="rotate(112)"/><ellipse cy="-28" rx="7" ry="20" fill="#f7b500" stroke="#8a6f9c" transform="rotate(135)"/><ellipse cy="-28" rx="7" ry="20" fill="#f7b500" stroke="#8a6f9c" transform="rotate(157)"/><ellipse cy="-28" rx="7" ry="20" fill="#f7b500" stroke="#8a6f9c" transform="rotate(180)"/><ellipse cy="-28" rx="7" ry="20" fill="#f7b500" stroke="#8a6f9c" transform="rotate(202)"/><ellipse cy="-28" rx="7" ry="20" fill="#f7b500" stroke="#8a6f9c" transform="rotate(225)"/><ellipse cy="-28" rx="7" ry="20" fill="#f7b500" stroke="#8a6f9c" transform="rotate(247)"/><ellipse cy="-28" rx="7" ry="20" fill="#f7b500" stroke="#8a6f9c" transform="rotate(270)"/><ellipse cy="-28" rx="7" ry="20" fill="#f7b500" stroke="#8a6f9c" transform="rotate(292)"/><ellipse cy="-28" rx="7" ry="20" fill="#f7b500" stroke="#8a6f9c" transform="rotate(315)"/><ellipse cy="-28" rx="7" ry="20" fill="#f7b500" stroke="#8a6f9c" transform="rotate(337)"/><circle r="21" fill="#6b3f1d"/></svg><span>Presentation Gardens</span></a>
 </main>
 <script>
@@ -116,7 +130,7 @@ garden();shop();icon();if(G.name)rename();
 $('again').onclick=()=>$('file').click();
 const KEYS={brightness:'Brightness',contrast:'Contrast',saturation:'Color',warmth:'Warmth',shadows:'Shadows',sharpness:'Sharpen',vignette:'Vignette',blur:'Blur'};
 const LOOKS={Natural:{},Bloom:{brightness:8,saturation:18,warmth:8,shadows:15},Golden:{warmth:35,contrast:8,saturation:10,vignette:20},Crisp:{contrast:20,sharpness:40,saturation:8},Film:{contrast:-10,saturation:-20,warmth:12,shadows:25,vignette:25},Mono:{saturation:-100,contrast:18},Cool:{warmth:-30,contrast:8},Vivid:{saturation:40,contrast:12},Faded:{contrast:-25,shadows:35,saturation:-10},Noir:{saturation:-100,contrast:40,vignette:45},Sunset:{warmth:55,saturation:22,contrast:10,brightness:-4},Peachy:{warmth:25,brightness:12,contrast:-8,shadows:20},Arctic:{warmth:-55,brightness:8,saturation:-12,contrast:12},Moody:{brightness:-18,contrast:22,saturation:-25,vignette:40},Pop:{saturation:60,contrast:28,sharpness:25},Pastel:{brightness:18,contrast:-28,saturation:12,shadows:30},Vintage:{warmth:30,saturation:-35,contrast:-12,shadows:35,vignette:35},Sepia:{saturation:-85,warmth:60,contrast:5},Airy:{brightness:22,contrast:-10,shadows:35,saturation:-5},Drama:{contrast:45,saturation:-10,sharpness:45,vignette:30},Forest:{warmth:-12,saturation:20,contrast:15,brightness:-8},Dreamy:{brightness:14,contrast:-22,warmth:12,saturation:8,shadows:28},Silver:{saturation:-100,brightness:14,contrast:-10,shadows:30},Night:{shadows:65,brightness:10,contrast:8,warmth:-10}};
-let img=null,v={},turn=0,orig=false,queued=false,part=false,strokes=[],line=null,cur=null,curBlob=null,timer;
+let img=null,v={},turn=0,orig=false,queued=false,part=false,strokes=[],line=null,cur=null,curBlob=null,timer,spots=[],fixing=false,past=[],at=-1,snapTimer;
 const clamp=(k,n)=>Math.max(k=='sharpness'||k=='vignette'||k=='blur'?0:-100,Math.min(100,Math.round(+n)||0));
 
 for(const k in KEYS){const l=document.createElement('label');l.className='s';
@@ -126,14 +140,18 @@ function set(n){const keep=v.blur;v={};for(const k in KEYS){v[k]=clamp(k,k=='blu
 for(const n in LOOKS){const b=document.createElement('button');b.textContent=n;b.onclick=()=>set({...LOOKS[n],blur:v.blur});$('looks').append(b)}
 $('blurbox').append($('r_blur').parentNode);
 $('blurbox').insertAdjacentHTML('beforeend','<div class="row"><button id="whole">Whole photo</button><button id="pencil">✏️ Pencil</button><button id="undo">Undo stroke</button><button id="clear">Clear</button></div><label class="s"><span>Pencil size</span><input type="range" id="size" min="2" max="20" value="7"></label>');
-function sync(){for(const [id,on] of [['whole',!part],['pencil',part]]){$(id).classList.toggle('main',on);$(id).setAttribute('aria-pressed',on)}cv.style.touchAction=part&&!$('blurbox').hidden?'none':'auto'}
+function sync(){for(const [id,on] of [['whole',!part],['pencil',part]]){$(id).classList.toggle('main',on);$(id).setAttribute('aria-pressed',on)}cv.style.touchAction=fixing||part&&!$('blurbox').hidden?'none':'manipulation'}
+function fix(on){fixing=on;if(on)part=false;sync();$('fixbox').hidden=!on;$('fixbtn').setAttribute('aria-pressed',on);$('fixbtn').classList.toggle('main',on)}
+$('fixbtn').onclick=()=>fix(!fixing);$('unspot').onclick=()=>{spots.pop();draw()};
+cv.addEventListener('click',e=>{if(!fixing)return;const [x,y]=point(e);spots.push({x,y,r:$('spot').value/1000});draw()});
 $('whole').onclick=()=>{part=false;sync();draw()};
-$('pencil').onclick=()=>{part=true;if(!v.blur){v.blur=30;$('r_blur').value=$('o_blur').value=30}sync();draw();$('msg').textContent='Draw on the photo where you want blur.'};
+$('pencil').onclick=()=>{fix(false);part=true;if(!v.blur){v.blur=30;$('r_blur').value=$('o_blur').value=30}sync();draw();$('msg').textContent='Draw on the photo where you want blur.'};
 $('undo').onclick=()=>{strokes.pop();draw()};$('clear').onclick=()=>{strokes=[];draw()};
 function point(e){const b=cv.getBoundingClientRect();let x=(e.clientX-b.left)/b.width-.5,y=(e.clientY-b.top)/b.height-.5;for(let i=0;i<turn;i++)[x,y]=[y,-x];return [x+.5,y+.5]}
 cv.onpointerdown=e=>{if(!part||$('blurbox').hidden)return;cv.setPointerCapture(e.pointerId);line={size:$('size').value/100,pts:[point(e)]};strokes.push(line);draw()};
 cv.onpointermove=e=>{if(line){line.pts.push(point(e));draw()}};
-cv.onpointerup=cv.onpointercancel=()=>{line=null};
+cv.onpointerup=cv.onpointercancel=()=>{line=null;draw()};
+$('back').onclick=()=>step(-1);$('forward').onclick=()=>step(1);
 sync();
 for(const [btn,box] of [['blurbtn','blurbox'],['filterbtn','looks']])$(btn).onclick=()=>{$(box).hidden=!$(box).hidden;$(btn).setAttribute('aria-expanded',!$(box).hidden);sync();if(btn=='blurbtn'&&!$(box).hidden&&!v.blur){v.blur=30;$('r_blur').value=$('o_blur').value=30;draw()}};
 function smooth(p,lines,len,next,step,r){const t=new Float32Array(len),n=2*r+1,at=i=>t[i<0?0:i>=len?len-1:i];
@@ -147,6 +165,7 @@ function paint(c,x,max,edit){
  x.save();x.translate(c.width/2,c.height/2);x.rotate(turn*Math.PI/2);x.drawImage(img,-w/2,-h/2,w,h);x.restore();
  if(!edit)return;
  const W=c.width,H=c.height,d=x.getImageData(0,0,W,H),p=d.data;
+ for(const s of spots){let x=s.x-.5,y=s.y-.5;for(let i=0;i<turn;i++)[x,y]=[-y,x];mend(p,W,H,Math.round((x+.5)*W),Math.round((y+.5)*H),Math.max(3,Math.round(s.r*Math.max(W,H))))}
  if(v.sharpness){const src=p.slice(),a=v.sharpness/200,R=W*4;
   for(let y=1;y<H-1;y++)for(let q=(y*W+1)*4,e=q+(W-2)*4;q<e;q+=4)for(let j=0;j<3;j++){const i=q+j;p[i]=src[i]+a*(4*src[i]-src[i-4]-src[i+4]-src[i-R]-src[i+R])}}
  if(v.blur){const r=Math.max(1,Math.round(v.blur/100*Math.max(W,H)*.015));
@@ -164,7 +183,17 @@ function paint(c,x,max,edit){
   if(vg){const dx=(n%W)/W-.5,dy=(n/W|0)/H-.5,f=1-vg*(dx*dx+dy*dy)*1.6;r*=f;g*=f;b*=f}
   p[i]=r;p[i+1]=g;p[i+2]=b}
  x.putImageData(d,0,0)}
-function draw(){if(!img||queued)return;queued=true;requestAnimationFrame(()=>{queued=false;paint(cv,cx,1100,!orig);if(!orig)later()})}
+function mend(p,W,H,cx,cy,r){const src=p.slice(),at=(x,y)=>(Math.max(0,Math.min(H-1,y))*W+Math.max(0,Math.min(W-1,x)))*4,A=[...Array(24)].map((_,i)=>[Math.round(Math.cos(i*Math.PI/12)*r*1.15),Math.round(Math.sin(i*Math.PI/12)*r*1.15)]);
+ let best,score=Infinity;for(let k=0;k<12;k++){const ox=Math.round(Math.cos(k*Math.PI/6)*r*2.4),oy=Math.round(Math.sin(k*Math.PI/6)*r*2.4);if(cx+ox-r<0||cx+ox+r>=W||cy+oy-r<0||cy+oy+r>=H)continue;
+  const d=[0,0,0];let e=0;const diff=A.map(([a,b])=>[0,1,2].map(j=>src[at(cx+a,cy+b)+j]-src[at(cx+ox+a,cy+oy+b)+j]));for(const q of diff)q.forEach((n,j)=>d[j]+=n/A.length);for(const q of diff)q.forEach((n,j)=>e+=(n-d[j])**2);
+  if(e<score){score=e;best=[ox,oy,d]}}
+ if(!best)return;const [ox,oy,d]=best;
+ for(let y=-r;y<=r;y++)for(let x=-r;x<=r;x++){const t=Math.hypot(x,y)/r;if(t>1||cx+x<0||cx+x>=W||cy+y<0||cy+y>=H)continue;const f=Math.min(1,(1-t)*3),i=at(cx+x,cy+y),s=at(cx+x+ox,cy+y+oy);for(let j=0;j<3;j++)p[i+j]=src[i+j]*(1-f)+(src[s+j]+d[j])*f}}
+function arrows(){$('back').disabled=at<1;$('forward').disabled=at>=past.length-1}
+function snap(){if(!img||line)return;const s=JSON.stringify({v,turn,part,strokes,spots});if(s==past[at])return;past=past.slice(0,at+1);past.push(s);if(past.length>50)past.shift();at=past.length-1;arrows()}
+function fresh(){clearTimeout(snapTimer);past=[];at=-1;arrows()}
+function step(d){clearTimeout(snapTimer);snap();if(!past[at+d])return;at+=d;const s=JSON.parse(past[at]);turn=s.turn;part=s.part;strokes=s.strokes;spots=s.spots;sync();set(s.v);arrows()}
+function draw(){if(!img||queued)return;queued=true;requestAnimationFrame(()=>{queued=false;paint(cv,cx,1100,!orig);if(!orig){later();clearTimeout(snapTimer);snapTimer=setTimeout(snap,250)}})}
 
 const read=u=>new Promise((ok,no)=>{const i=new Image();i.onload=()=>ok(i);i.onerror=no;i.src=u});
 async function unheic(f){if(!window.heic2any)await new Promise((ok,no)=>{const s=document.createElement('script');s.src='https://cdn.jsdelivr.net/npm/heic2any@0.0.4/dist/heic2any.min.js';s.onload=ok;s.onerror=no;document.head.append(s)});
@@ -175,7 +204,7 @@ $('load').hidden=false;let u;
 try{let im;try{u=URL.createObjectURL(f);im=await read(u)}catch(err){if(!/hei[cf]/i.test(f.type+f.name))throw err;URL.revokeObjectURL(u);u=URL.createObjectURL(await unheic(f));im=await read(u)}
 const s=Math.min(1,2400/Math.max(im.width,im.height)),c=document.createElement('canvas');
 c.width=Math.round(im.width*s);c.height=Math.round(im.height*s);c.getContext('2d').drawImage(im,0,0,c.width,c.height);
-clearTimeout(timer);cur=null;img=c;turn=0;strokes=[];part=false;sync();$('empty').hidden=$('mine').hidden=true;$('editor').hidden=false;$('msg').textContent='';set({blur:0});
+clearTimeout(timer);cur=null;img=c;turn=0;spots=[];fix(false);fresh();strokes=[];part=false;sync();$('empty').hidden=$('mine').hidden=true;$('editor').hidden=false;$('msg').textContent='';set({blur:0});
 await new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r)));
 c.toBlob(b=>{if(img!==c||!b)return;curBlob=b;cur=Date.now();remember()},'image/jpeg',.9)}
 catch{alert('This photo couldn’t be opened (file: '+(f.name.split('.').pop()||'unknown')+'). Try a screenshot of it.')}
@@ -193,7 +222,7 @@ bf.onpointerdown=()=>hold(true);bf.onpointerup=bf.onpointerleave=bf.onpointercan
 bf.onkeydown=e=>{if(e.key==' ')hold(true)};bf.onkeyup=()=>hold(false);bf.oncontextmenu=e=>e.preventDefault();
 bf.style.userSelect=bf.style.webkitUserSelect='none';
 $('rot').onclick=()=>{turn=(turn+1)%4;draw()};
-$('reset').onclick=()=>{turn=0;strokes=[];part=false;sync();set({blur:0});$('msg').textContent=''};
+$('reset').onclick=()=>{spots=[];fix(false);turn=0;strokes=[];part=false;sync();set({blur:0});$('msg').textContent=''};
 
 (()=>{const f=document.createElement('canvas');f.width=f.height=144;const g=f.getContext('2d');
 const oval=(x,y,a,b,r,c)=>{g.fillStyle=c;g.beginPath();g.ellipse(x,y,a,b,r,0,7);g.fill()};
@@ -211,15 +240,46 @@ db.catch(()=>{});
 const run=async(mode,fn)=>{const d=await db;return new Promise((ok,no)=>{const t=d.transaction('photos',mode),q=fn(t.objectStore('photos'));t.oncomplete=()=>ok(q.result);t.onerror=t.onabort=no})};
 function later(){clearTimeout(timer);if(cur)timer=setTimeout(remember,700)}
 async function remember(){if(!cur)return;const k=document.createElement('canvas'),s=200/Math.max(cv.width,cv.height);k.width=cv.width*s;k.height=cv.height*s;k.getContext('2d').drawImage(cv,0,0,k.width,k.height);
- const rec={id:cur,blob:curBlob,thumb:k.toDataURL('image/jpeg',.7),v:{...v},turn,part,strokes:structuredClone(strokes)};
+ const rec={id:cur,blob:curBlob,thumb:k.toDataURL('image/jpeg',.7),v:{...v},turn,part,strokes:structuredClone(strokes),spots:structuredClone(spots)};
  try{await run('readwrite',s=>s.put(rec));const ids=await run('readonly',s=>s.getAllKeys());for(const id of ids.slice(0,-12))await run('readwrite',s=>s.delete(id));await plots()}catch{$('msg').textContent='Couldn’t keep this photo in Your Garden. Save it to your phone.'}}
 async function plots(){const all=await run('readonly',s=>s.getAll());$('none').hidden=!!all.length;$('plots').textContent='';
  for(const r of all.reverse()){const d=document.createElement('div'),o=document.createElement('button'),x=document.createElement('button'),i=new Image();i.src=r.thumb;i.alt='';o.append(i);o.setAttribute('aria-label','Open photo from '+new Date(r.id).toLocaleDateString());o.onclick=()=>reopen(r);x.textContent='Remove';
  x.onclick=async()=>{if(!confirm('Remove this photo from Your Garden?'))return;if(cur===r.id)cur=null;await run('readwrite',s=>s.delete(r.id));plots()};d.append(o,x);$('plots').append(d)}}
 async function reopen(r){const u=URL.createObjectURL(r.blob);try{const im=await read(u),c=document.createElement('canvas');c.width=im.width;c.height=im.height;c.getContext('2d').drawImage(im,0,0);
- clearTimeout(timer);img=c;curBlob=r.blob;cur=r.id;turn=r.turn;part=r.part;strokes=r.strokes;$('empty').hidden=$('mine').hidden=true;$('editor').hidden=false;$('tips')?.replaceChildren();$('msg').textContent='';sync();set(r.v)}catch{alert('That photo couldn’t be reopened.')}finally{URL.revokeObjectURL(u)}}
+ clearTimeout(timer);img=c;curBlob=r.blob;cur=r.id;turn=r.turn;part=r.part;strokes=r.strokes;spots=r.spots||[];fix(false);fresh();$('empty').hidden=$('mine').hidden=true;$('editor').hidden=false;$('tips')?.replaceChildren();$('msg').textContent='';sync();set(r.v)}catch{alert('That photo couldn’t be reopened.')}finally{URL.revokeObjectURL(u)}}
 $('home').onclick=async()=>{clearTimeout(timer);await remember();cur=null;$('editor').hidden=true;$('empty').hidden=$('mine').hidden=false};
 plots().catch(()=>{$('mine').hidden=true});
+let whole=false;const fitting=()=>{$('shot').style.objectFit=whole?'contain':'cover';$('fit').textContent=whole?'Fill the frame':'Show whole photo'};
+for(const b of $('previews').children)b.onclick=()=>{const k=b.dataset.p;paint(cv,cx,1100,true);$('shot').src=cv.toDataURL('image/jpeg',.9);$('frame').className=k;
+$('chrome').innerHTML=k=='story'?'<i class="bar"></i><span class="top">🌸 your_name · now</span><span class="end">Send message　♡　➤</span>':k=='post'?'<span class="top">🌸 your_name</span><span class="end">♡　💬　➤<br><b>your_name</b> Your caption here</span>':'<span class="top mid">Following　|　<b>For You</b></span><span class="side">🌸<br>♥<br>💬<br>🔖<br>↪</span><span class="end"><b>@your_name</b><br>Your caption here ♫</span>';
+whole=false;fitting();$('mock').hidden=false};
+$('fit').onclick=()=>{whole=!whole;fitting()};$('shut').onclick=()=>$('mock').hidden=true;
+(()=>{const c=$('stage'),x=c.getContext('2d'),BUGS=[['🐝',70,330],['🦋',150,290],['🐞',230,340],['🐛',300,310],['🦗',110,400],['🐝',200,420],['🐜',290,400],['🐝',180,200]];
+let stream,audio,an,data,frame,beat=0,level=0,last=0,then=0;
+const beeArt=new Image();beeArt.src='data:image/svg+xml,'+encodeURIComponent($('bee').innerHTML.trim().replace('<svg ','<svg xmlns="http://www.w3.org/2000/svg" width="200" height="160" '));
+function bee(on,a){x.strokeStyle='#ffc53d';x.lineWidth=6;x.lineCap='round';
+ for(const [n,side] of [[-16,-1],[0,1],[14,1]]){const kick=on?Math.sin(a*2+n)*9:0;for(const [col,w] of [['#ffc53d',7],['#2a1838',4]]){x.strokeStyle=col;x.lineWidth=w;x.beginPath();x.moveTo(n,14);x.lineTo(n+side*4+kick/2,28);x.lineTo(n+side*11+kick,34-Math.abs(kick)/2);x.stroke()}}
+ x.drawImage(beeArt,-35,-30,70,56)}
+function scene(t){const on=t-last<700&&last>0,dt=Math.min(50,t-then);then=t;if(on)beat+=dt/1000*6;
+ const calm=matchMedia('(prefers-reduced-motion:reduce)').matches,hue=on&&!calm?(t/25)%360:280;
+ x.fillStyle='#141238';x.fillRect(0,0,360,480);x.fillStyle='#fff';for(let i=0;i<30;i++)x.fillRect(i*97%360,i*53%170,2,2);
+ x.fillStyle='#f4efc4';x.beginPath();x.arc(312,48,22,0,7);x.fill();
+ x.fillStyle='#1f4d33';x.fillRect(0,250,360,230);x.font='30px sans-serif';x.textAlign='center';x.textBaseline='middle';for(let i=0;i<8;i++)x.fillText(i%2?'🌷':'🌼',24+i*45,255);
+ x.fillStyle='#5a3b2a';x.fillRect(20,270,320,185);x.fillStyle='#222';x.fillRect(20,80,8,190);x.fillRect(332,80,8,190);x.fillRect(20,80,320,10);
+ for(let i=0;i<4;i++){const lx=60+i*80,h=(hue+i*90)%360;x.fillStyle=on?`hsl(${h} 100% 65%)`:'#444';x.beginPath();x.arc(lx,96,11,0,7);x.fill();
+  if(on){const sway=calm?0:Math.sin(t/600+i)*50;x.fillStyle=`hsla(${h},100%,65%,.22)`;x.beginPath();x.moveTo(lx,100);x.lineTo(lx+sway-55,450);x.lineTo(lx+sway+55,450);x.fill()}}
+ BUGS.forEach(([e,bx,by],i)=>{const a=beat+i;x.save();x.translate(bx,by-(on?Math.abs(Math.sin(a))*(14+level*120):0));if(on)x.rotate(Math.sin(a*.8)*.35);if(e=='🐝')bee(on,a);else{x.font='48px sans-serif';x.fillStyle='#fff';x.fillText(e,0,0)}x.restore()})}
+function loop(t){if(an){an.getFloatTimeDomainData(data);let s=0;for(const n of data)s+=n*n;level=Math.min(.3,Math.sqrt(s/data.length));if(level>.025)last=t;
+  $('hear').textContent=t-last<700&&last>0?'The bugs hear music!':'Quiet… play some music.'}
+ scene(t);frame=requestAnimationFrame(loop)}
+function quiet(){stream?.getTracks().forEach(t=>t.stop());audio?.close();stream=audio=an=null;last=0;$('listen').textContent='Start listening';$('hear').textContent='The bugs are waiting. The microphone is off.'}
+$('ravebtn').onclick=()=>{$('rave').hidden=false;c.width=360;c.height=480;quiet();cancelAnimationFrame(frame);frame=requestAnimationFrame(loop)};
+$('listen').onclick=async()=>{if(audio)return quiet();const mine=audio=new (window.AudioContext||window.webkitAudioContext)();
+ try{const s=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:false,noiseSuppression:false,autoGainControl:false}});
+  if(audio!==mine){s.getTracks().forEach(t=>t.stop());return}stream=s;await audio.resume();an=audio.createAnalyser();data=new Float32Array(an.fftSize);audio.createMediaStreamSource(s).connect(an);$('listen').textContent='Stop listening'}
+ catch{if(audio===mine){quiet();$('hear').textContent='The microphone isn’t available. Allow it in your browser settings and try again.'}}};
+$('leave').onclick=()=>{quiet();cancelAnimationFrame(frame);$('rave').hidden=true};
+document.addEventListener('visibilitychange',()=>{if(document.hidden&&audio)quiet()})})();
 $('save').hidden=false;
 $('save').onclick=()=>{$('msg').textContent='Preparing your photo…';
 const c=document.createElement('canvas');paint(c,c.getContext('2d',{willReadFrequently:true}),2400,true);
