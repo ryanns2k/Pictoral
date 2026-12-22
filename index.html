@@ -42,20 +42,32 @@ h2{font:600 18px Fraunces,Georgia,serif;margin:0 0 8px}
 @media (prefers-reduced-motion:reduce){#bee{animation:none}}
 #garden{display:flex;justify-content:center;gap:10px}#garden button{border:0;background:none;padding:4px}#empty #garden svg{width:84px;height:84px}
 #gardens{display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:6px;margin-top:16px;padding:12px;border:2px solid var(--line);border-radius:24px;background:var(--card);color:var(--ink);text-decoration:none;font:600 18px Fraunces,Georgia,serif}#gardens span{flex-basis:100%;text-align:center}
+#florist{color:var(--ink);text-align:left;margin:0 0 14px}#florist select{font:inherit;padding:6px}#florist input[type=color]{width:44px;height:36px;border:0;padding:0;background:none}
+#mine{background:var(--card);border-radius:18px;padding:12px;margin-top:10px}#mine summary{cursor:pointer;font:600 18px Fraunces,Georgia,serif}#plots{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:8px;text-align:center}#plots button{border-radius:12px;padding:4px;font-size:12px}#plots img{width:100%;aspect-ratio:1;object-fit:cover;border-radius:9px;display:block}
+#splash{position:fixed;inset:0;z-index:20;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;background:var(--bg);animation:away .8s ease 2.2s forwards}
+#splash svg{width:130px;height:130px;animation:open 1s ease-out both}
+#splash b{font:600 46px Fraunces,Georgia,serif;animation:out .8s ease-out .8s both}
+@keyframes open{from{transform:scale(0) rotate(-180deg)}}
+@keyframes out{from{opacity:0;transform:translateY(-70px) scale(.3)}}
+@keyframes away{to{opacity:0;visibility:hidden}}
+@media (prefers-reduced-motion:reduce){#splash svg,#splash b{animation:none}}
 </style></head><body><div id="load" role="status" hidden><p>Loading your photo…</p></div>
+<div id="splash" aria-hidden="true"><svg viewBox="-50 -50 100 100"><g fill="#c2307a"><ellipse cy="-27" rx="17" ry="22" transform="rotate(0)"/><ellipse cy="-27" rx="17" ry="22" transform="rotate(72)"/><ellipse cy="-27" rx="17" ry="22" transform="rotate(144)"/><ellipse cy="-27" rx="17" ry="22" transform="rotate(216)"/><ellipse cy="-27" rx="17" ry="22" transform="rotate(288)"/></g><circle r="14" fill="#ffc53d"/></svg><b>Pictoral</b></div>
 <main>
 <header>
 <svg width="38" height="38" viewBox="-50 -50 100 100" aria-hidden="true" id="logo"><g fill="var(--petal)"><ellipse cy="-27" rx="17" ry="22"/><ellipse cy="-27" rx="17" ry="22" transform="rotate(72)"/><ellipse cy="-27" rx="17" ry="22" transform="rotate(144)"/><ellipse cy="-27" rx="17" ry="22" transform="rotate(216)"/><ellipse cy="-27" rx="17" ry="22" transform="rotate(288)"/></g><circle r="14" fill="#ffc53d"/></svg>
 <h1>Pictoral</h1>
+<button id="floristbtn" aria-expanded="false">🧑‍🌾 Florist</button>
 </header>
 <div id="empty">
 <div id="bubble" aria-label="Welcome to Your Garden! Press one of the flowers to get started"><span id="say" aria-hidden="true"></span></div>
 <button id="bee" aria-label="Hear the bee talk"><svg viewBox="0 0 100 80" aria-hidden="true"><g fill="#fff" stroke="#2a1838" stroke-width="2"><ellipse cx="42" cy="22" rx="13" ry="18" transform="rotate(-20 42 22)"/><ellipse cx="62" cy="22" rx="13" ry="18" transform="rotate(20 62 22)"/></g><ellipse cx="50" cy="50" rx="34" ry="24" fill="#ffc53d" stroke="#2a1838" stroke-width="3"/><path d="M42 28v44M57 27v46" stroke="#2a1838" stroke-width="8"/><g fill="#2a1838"><circle cx="70" cy="45" r="3.5"/><path d="M16 46L5 50l11 5z"/></g><path d="M66 56q6 5 12 0" fill="none" stroke="#2a1838" stroke-width="2.5"/></svg></button>
 <div id="garden"></div>
 <label class="pick">Upload a photo<input type="file" id="file" accept="image/*"></label><p></p></div>
+<details id="mine"><summary>🌷 Your Garden</summary><p id="none">Photos you work on are planted here.</p><div id="plots"></div></details>
 <div id="editor" hidden>
 <canvas id="cv" aria-label="Your photo"></canvas>
-<div class="row"><button id="again">New photo</button><button class="main" id="auto">Auto fix</button><button id="before">Hold for original</button><button id="blurbtn" aria-expanded="false">Blur</button><button id="filterbtn" aria-expanded="false">Filters</button><button id="rot">Rotate</button><button id="reset">Reset</button><button id="save" hidden>Save photo</button></div>
+<div class="row"><button id="home">Home</button><button id="again">New photo</button><button class="main" id="auto">Auto fix</button><button id="before">Hold for original</button><button id="blurbtn" aria-expanded="false">Blur</button><button id="filterbtn" aria-expanded="false">Filters</button><button id="rot">Rotate</button><button id="reset">Reset</button><button id="save" hidden>Save photo</button></div>
 <div class="row" id="looks" hidden></div>
 <section id="blurbox" hidden></section>
 <section id="sliders"></section>
@@ -65,16 +77,46 @@ h2{font:600 18px Fraunces,Georgia,serif;margin:0 0 8px}
 </main>
 <script>
 const $=i=>document.getElementById(i),cv=$('cv'),cx=cv.getContext('2d',{willReadFrequently:true});
-const big=$('logo').cloneNode(true);big.removeAttribute('id');big.removeAttribute('width');big.removeAttribute('height');const hello=$('bubble').getAttribute('aria-label');
+const big=$('logo').cloneNode(true);big.removeAttribute('id');big.removeAttribute('width');big.removeAttribute('height');let hello=$('bubble').getAttribute('aria-label');
 if(matchMedia('(prefers-reduced-motion:reduce)').matches)$('say').textContent=hello;
 else{let i=0;const t=setInterval(()=>{$('say').textContent=hello.slice(0,++i);if(i>=hello.length)clearInterval(t)},45)}
 $('bee').onclick=()=>{if(!window.speechSynthesis)return;speechSynthesis.cancel();const s=new SpeechSynthesisUtterance(hello);s.pitch=1.6;speechSynthesis.speak(s)};
-for(const [name,color] of [['pink','#e8559a'],['purple','#8e44c9'],['orange','#f77f00']]){const b=document.createElement('button'),f=big.cloneNode(true);f.querySelector('g').setAttribute('fill',color);b.setAttribute('aria-label','Open a photo ('+name+' flower)');b.append(f);b.onclick=()=>$('file').click();$('garden').append(b)}
-$('gardens').onclick=()=>!img||confirm('Leave the photo editor? Unsaved photo changes will be lost.');
+const TYPES=['Classic','Daisy','Tulip','Sunflower'];
+const ring=(n,rx,ry,y,c)=>Array.from({length:n},(_,i)=>`<ellipse cy="${-y}" rx="${rx}" ry="${ry}" fill="${c}" stroke="#2a1838" stroke-width=".6" transform="rotate(${i*360/n})"/>`).join('');
+const art=(t,c)=>t=='Daisy'?ring(13,7,21,26,c)+'<circle r="14" fill="#ffc53d"/>':t=='Tulip'?`<path d="M0 10V46" stroke="#2f7d3f" stroke-width="7"/><path d="M-27-36L-13-20L0-44L13-20L27-36Q36 16 0 16Q-36 16-27-36Z" fill="${c}"/>`:t=='Sunflower'?ring(16,7,20,28,c)+'<circle r="21" fill="#6b3f1d"/>':ring(5,17,22,26,c)+'<circle r="14" fill="#ffc53d"/>';
+const DEF=()=>({on:false,f:[['Classic','#e8559a'],['Classic','#8e44c9'],['Classic','#f77f00']],bg:'',icon:null});
+let G=DEF();try{G={...G,...JSON.parse(localStorage.getItem('pictoral-florist'))}}catch{}
+const keep=()=>{try{localStorage.setItem('pictoral-florist',JSON.stringify(G))}catch{}};
+function garden(){$('garden').textContent='';G.f.forEach(([t,c],i)=>{const b=document.createElement('button');b.setAttribute('aria-label',`Open a photo (${t} flower ${i+1})`);b.innerHTML=`<svg viewBox="-50 -50 100 100" aria-hidden="true">${art(t,c)}</svg>`;b.onclick=()=>$('file').click();$('garden').append(b)});
+ $('empty').style.background=G.bg;$('empty').style.color=G.bg?'#2a1838':'';for(const p of $('empty').querySelectorAll('#empty>p'))p.style.color=G.bg?'#2a1838':''}
+function icon(){if(!G.icon)return;const [t,c,bg]=G.icon;$('logo').setAttribute('viewBox','-50 -50 100 100');$('logo').innerHTML=art(t,c);
+ const im=new Image();im.onload=()=>{const url=n=>{const k=document.createElement('canvas');k.width=k.height=n;const x=k.getContext('2d');x.fillStyle=bg;x.fillRect(0,0,n,n);x.drawImage(im,n*.08,n*.08,n*.84,n*.84);return k.toDataURL()};
+ document.querySelector('[rel=apple-touch-icon]').href=url(180);
+ document.querySelector('[rel=manifest]').href='data:application/manifest+json,'+encodeURIComponent(JSON.stringify({name:'Pictoral',short_name:'Pictoral',start_url:new URL('./',location.href).href,display:'standalone',background_color:bg,theme_color:c,icons:[192,512].map(n=>({src:url(n),sizes:n+'x'+n,type:'image/png'}))}))};
+ im.src='data:image/svg+xml,'+encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="-50 -50 100 100" width="512" height="512">${art(t,c)}</svg>`)}
+function pick(label,val,set){const row=document.createElement('div');row.className='row';const s=document.createElement('span');s.textContent=label;row.append(s);
+ const sel=document.createElement('select');sel.setAttribute('aria-label',label+' type');for(const t of TYPES)sel.add(new Option(t));sel.value=val[0];
+ const col=document.createElement('input');col.type='color';col.value=val[1];col.setAttribute('aria-label',label+' color');
+ sel.onchange=col.oninput=()=>set(sel.value,col.value);row.append(sel,col);return row}
+function shop(){const s=$('florist');s.innerHTML='<h2>🧑‍🌾 Florist</h2><p>Includes advanced AI usage on our editors and Special Flower Seed Features.</p>';
+ const btn=(t,fn)=>{const b=document.createElement('button');b.textContent=t;b.onclick=fn;s.append(b);return b};
+ if(!G.on){s.insertAdjacentHTML('beforeend','<p>Design your garden and app icon. $10.99 a month or $109.99 a year, free while testing. You won’t be charged.</p>');btn('Try Florist free',()=>{G.on=true;keep();shop()}).className='main';return}
+ s.insertAdjacentHTML('beforeend','<p>Test mode: free, no charge.</p>');
+ const nl=document.createElement('label');nl.className='row';nl.textContent='Garden name ';const ni=document.createElement('input');ni.maxLength=30;ni.placeholder='Your Garden';ni.value=G.name||'';ni.style.cssText='font:inherit;padding:8px;min-width:0';ni.oninput=()=>{G.name=ni.value;keep();rename()};nl.append(ni);s.append(nl);
+ G.f.forEach((v,i)=>s.append(pick('Flower '+(i+1),v,(t,c)=>{G.f[i]=[t,c];keep();garden()})));
+ const bg=document.createElement('label');bg.className='row';bg.textContent='Garden background ';const bc=document.createElement('input');bc.type='color';bc.value=G.bg||'#f6f1fb';bc.oninput=()=>{G.bg=bc.value;keep();garden()};bg.append(bc);s.append(bg);
+ const ic=G.icon||['Classic','#c2307a','#f6f1fb'];
+ s.append(pick('App icon',ic,(t,c)=>{G.icon=[t,c,(G.icon||ic)[2]];keep();icon()}));
+ const ib=document.createElement('label');ib.className='row';ib.textContent='Icon background ';const x=document.createElement('input');x.type='color';x.value=ic[2];x.oninput=()=>{const v=G.icon||ic;G.icon=[v[0],v[1],x.value];keep();icon()};ib.append(x);s.append(ib);
+ btn('End test and reset',()=>{G=DEF();keep();location.reload()})}
+document.querySelector('header').insertAdjacentHTML('afterend','<section id="florist" hidden></section>');
+$('floristbtn').onclick=()=>{$('florist').hidden=!$('florist').hidden;$('floristbtn').setAttribute('aria-expanded',!$('florist').hidden)};
+function rename(){const n=(G.name||'').trim()||'Your Garden';$('mine').querySelector('summary').textContent='🌷 '+n;hello=`Welcome to ${n}! Press one of the flowers to get started`;$('bubble').setAttribute('aria-label',hello);$('say').textContent=hello}
+garden();shop();icon();if(G.name)rename();
 $('again').onclick=()=>$('file').click();
 const KEYS={brightness:'Brightness',contrast:'Contrast',saturation:'Color',warmth:'Warmth',shadows:'Shadows',sharpness:'Sharpen',vignette:'Vignette',blur:'Blur'};
 const LOOKS={Natural:{},Bloom:{brightness:8,saturation:18,warmth:8,shadows:15},Golden:{warmth:35,contrast:8,saturation:10,vignette:20},Crisp:{contrast:20,sharpness:40,saturation:8},Film:{contrast:-10,saturation:-20,warmth:12,shadows:25,vignette:25},Mono:{saturation:-100,contrast:18},Cool:{warmth:-30,contrast:8},Vivid:{saturation:40,contrast:12},Faded:{contrast:-25,shadows:35,saturation:-10},Noir:{saturation:-100,contrast:40,vignette:45},Sunset:{warmth:55,saturation:22,contrast:10,brightness:-4},Peachy:{warmth:25,brightness:12,contrast:-8,shadows:20},Arctic:{warmth:-55,brightness:8,saturation:-12,contrast:12},Moody:{brightness:-18,contrast:22,saturation:-25,vignette:40},Pop:{saturation:60,contrast:28,sharpness:25},Pastel:{brightness:18,contrast:-28,saturation:12,shadows:30},Vintage:{warmth:30,saturation:-35,contrast:-12,shadows:35,vignette:35},Sepia:{saturation:-85,warmth:60,contrast:5},Airy:{brightness:22,contrast:-10,shadows:35,saturation:-5},Drama:{contrast:45,saturation:-10,sharpness:45,vignette:30},Forest:{warmth:-12,saturation:20,contrast:15,brightness:-8},Dreamy:{brightness:14,contrast:-22,warmth:12,saturation:8,shadows:28},Silver:{saturation:-100,brightness:14,contrast:-10,shadows:30},Night:{shadows:65,brightness:10,contrast:8,warmth:-10}};
-let img=null,v={},turn=0,orig=false,queued=false,part=false,strokes=[],line=null;
+let img=null,v={},turn=0,orig=false,queued=false,part=false,strokes=[],line=null,cur=null,curBlob=null,timer;
 const clamp=(k,n)=>Math.max(k=='sharpness'||k=='vignette'||k=='blur'?0:-100,Math.min(100,Math.round(+n)||0));
 
 for(const k in KEYS){const l=document.createElement('label');l.className='s';
@@ -122,17 +164,21 @@ function paint(c,x,max,edit){
   if(vg){const dx=(n%W)/W-.5,dy=(n/W|0)/H-.5,f=1-vg*(dx*dx+dy*dy)*1.6;r*=f;g*=f;b*=f}
   p[i]=r;p[i+1]=g;p[i+2]=b}
  x.putImageData(d,0,0)}
-function draw(){if(!img||queued)return;queued=true;requestAnimationFrame(()=>{queued=false;paint(cv,cx,1100,!orig)})}
+function draw(){if(!img||queued)return;queued=true;requestAnimationFrame(()=>{queued=false;paint(cv,cx,1100,!orig);if(!orig)later()})}
 
+const read=u=>new Promise((ok,no)=>{const i=new Image();i.onload=()=>ok(i);i.onerror=no;i.src=u});
+async function unheic(f){if(!window.heic2any)await new Promise((ok,no)=>{const s=document.createElement('script');s.src='https://cdn.jsdelivr.net/npm/heic2any@0.0.4/dist/heic2any.min.js';s.onload=ok;s.onerror=no;document.head.append(s)});
+return [await heic2any({blob:f,toType:'image/jpeg',quality:.9})].flat()[0]}
 const flower=big.cloneNode(true);$('load').prepend(flower);
 $('file').onchange=async e=>{const f=e.target.files[0];if(!f)return;e.target.value='';
-$('load').hidden=false;const u=URL.createObjectURL(f);
-try{const im=new Image();await new Promise((ok,no)=>{im.onload=ok;im.onerror=no;im.src=u});
+$('load').hidden=false;let u;
+try{let im;try{u=URL.createObjectURL(f);im=await read(u)}catch(err){if(!/hei[cf]/i.test(f.type+f.name))throw err;URL.revokeObjectURL(u);u=URL.createObjectURL(await unheic(f));im=await read(u)}
 const s=Math.min(1,2400/Math.max(im.width,im.height)),c=document.createElement('canvas');
 c.width=Math.round(im.width*s);c.height=Math.round(im.height*s);c.getContext('2d').drawImage(im,0,0,c.width,c.height);
-img=c;turn=0;strokes=[];part=false;sync();$('empty').hidden=true;$('editor').hidden=false;$('msg').textContent='';set({blur:0});
-await new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r)))}
-catch{$('empty').hidden=false;$('editor').hidden=true;$('empty').querySelector('p').textContent='That file couldn’t be opened. If it’s a HEIC or RAW file, take a screenshot of it and open that.'}
+clearTimeout(timer);cur=null;img=c;turn=0;strokes=[];part=false;sync();$('empty').hidden=$('mine').hidden=true;$('editor').hidden=false;$('msg').textContent='';set({blur:0});
+await new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r)));
+c.toBlob(b=>{if(img!==c||!b)return;curBlob=b;cur=Date.now();remember()},'image/jpeg',.9)}
+catch{alert('This photo couldn’t be opened (file: '+(f.name.split('.').pop()||'unknown')+'). Try a screenshot of it.')}
 finally{URL.revokeObjectURL(u);$('load').hidden=true}};
 
 $('auto').onclick=()=>{const c=document.createElement('canvas'),x=c.getContext('2d');paint(c,x,200,false);
@@ -160,6 +206,20 @@ const old=[img,v,turn,part];img=f;turn=0;part=false;
 [...$('looks').children].forEach((b,n)=>{bloom(colors[n%colors.length]);v={};for(const k in KEYS)v[k]=clamp(k,LOOKS[b.textContent][k]);
 const c=document.createElement('canvas');c.setAttribute('aria-hidden','true');paint(c,c.getContext('2d'),144,true);b.prepend(c)});
 [img,v,turn,part]=old})();
+const db=new Promise((ok,no)=>{const q=indexedDB.open('pictoral',1);q.onupgradeneeded=()=>q.result.createObjectStore('photos',{keyPath:'id'});q.onsuccess=()=>ok(q.result);q.onerror=no});
+db.catch(()=>{});
+const run=async(mode,fn)=>{const d=await db;return new Promise((ok,no)=>{const t=d.transaction('photos',mode),q=fn(t.objectStore('photos'));t.oncomplete=()=>ok(q.result);t.onerror=t.onabort=no})};
+function later(){clearTimeout(timer);if(cur)timer=setTimeout(remember,700)}
+async function remember(){if(!cur)return;const k=document.createElement('canvas'),s=200/Math.max(cv.width,cv.height);k.width=cv.width*s;k.height=cv.height*s;k.getContext('2d').drawImage(cv,0,0,k.width,k.height);
+ const rec={id:cur,blob:curBlob,thumb:k.toDataURL('image/jpeg',.7),v:{...v},turn,part,strokes:structuredClone(strokes)};
+ try{await run('readwrite',s=>s.put(rec));const ids=await run('readonly',s=>s.getAllKeys());for(const id of ids.slice(0,-12))await run('readwrite',s=>s.delete(id));await plots()}catch{$('msg').textContent='Couldn’t keep this photo in Your Garden. Save it to your phone.'}}
+async function plots(){const all=await run('readonly',s=>s.getAll());$('none').hidden=!!all.length;$('plots').textContent='';
+ for(const r of all.reverse()){const d=document.createElement('div'),o=document.createElement('button'),x=document.createElement('button'),i=new Image();i.src=r.thumb;i.alt='';o.append(i);o.setAttribute('aria-label','Open photo from '+new Date(r.id).toLocaleDateString());o.onclick=()=>reopen(r);x.textContent='Remove';
+ x.onclick=async()=>{if(!confirm('Remove this photo from Your Garden?'))return;if(cur===r.id)cur=null;await run('readwrite',s=>s.delete(r.id));plots()};d.append(o,x);$('plots').append(d)}}
+async function reopen(r){const u=URL.createObjectURL(r.blob);try{const im=await read(u),c=document.createElement('canvas');c.width=im.width;c.height=im.height;c.getContext('2d').drawImage(im,0,0);
+ clearTimeout(timer);img=c;curBlob=r.blob;cur=r.id;turn=r.turn;part=r.part;strokes=r.strokes;$('empty').hidden=$('mine').hidden=true;$('editor').hidden=false;$('tips')?.replaceChildren();$('msg').textContent='';sync();set(r.v)}catch{alert('That photo couldn’t be reopened.')}finally{URL.revokeObjectURL(u)}}
+$('home').onclick=async()=>{clearTimeout(timer);await remember();cur=null;$('editor').hidden=true;$('empty').hidden=$('mine').hidden=false};
+plots().catch(()=>{$('mine').hidden=true});
 $('save').hidden=false;
 $('save').onclick=()=>{$('msg').textContent='Preparing your photo…';
 const c=document.createElement('canvas');paint(c,c.getContext('2d',{willReadFrequently:true}),2400,true);
