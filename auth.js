@@ -1,5 +1,8 @@
 (()=>{
-const cfg=window.PICTORAL_SUPABASE||{},url=(cfg.url||'').trim().replace(/\/+$/,''),key=(cfg.key||'').trim();
+// Forgive common paste mistakes: missing https://, extra path, or the dashboard address.
+const tidy=raw=>{let u=raw.trim();if(!u)return '';const d=u.match(/dashboard\/project\/([a-z0-9]{15,})/i);if(d)return 'https://'+d[1]+'.supabase.co';
+ if(/^[a-z0-9]{20}$/i.test(u))return 'https://'+u+'.supabase.co';u=u.replace(/^(https?:)?\/*/i,'');return 'https://'+u.split(/[/?#]/)[0]};
+const cfg=window.PICTORAL_SUPABASE||{},url=tidy(cfg.url||''),key=(cfg.key||'').trim();
 if(!url||!key)return; // Accounts stay off until config.js is filled in.
 let secret=key.startsWith('sb_secret_');try{secret=secret||JSON.parse(atob(key.split('.')[1].replace(/-/g,'+').replace(/_/g,'/'))).role=='service_role'}catch{}
 const STORE='pictoral-session',here=location.origin+location.pathname;
@@ -10,7 +13,7 @@ const forget=()=>{session=null;try{localStorage.removeItem(STORE)}catch{}};
 async function api(path,body,method='POST',token){
  const r=await fetch(url+'/auth/v1/'+path,{method,headers:{apikey:key,'Content-Type':'application/json',...(token?{Authorization:'Bearer '+token}:{})},body:body&&JSON.stringify(body)});
  const d=await r.json().catch(()=>({}));
- if(!r.ok){const e=new Error(d.msg||d.error_description||d.message||'Something went wrong. Try again.');e.status=r.status;throw e}
+ if(!r.ok){const e=new Error(d.msg||d.error_description||d.message||`Something went wrong (code ${r.status}). Check the url in config.js.`);e.status=r.status;throw e}
  return d}
 const css=document.createElement('style');
 css.textContent='#gate{position:fixed;inset:0;z-index:28;overflow:auto;background:var(--bg,#f6f1fb);color:var(--ink,#2a1838);display:flex;padding:20px}#gate form{margin:auto;width:100%;max-width:340px;display:flex;flex-direction:column;gap:10px;text-align:center}#gate input{font:16px system-ui;padding:12px;border-radius:12px;border:1px solid var(--line,#e3d6ee)}#gate h2{margin:0;font-family:Fraunces,Georgia,serif}#gate p{margin:0}#gate button{padding:11px;border-radius:99px;border:1px solid var(--line,#e3d6ee);background:var(--card,#fff);color:var(--ink,#2a1838);cursor:pointer}#gate button.go{background:var(--petal,#c2307a);color:var(--on,#fff)}';
