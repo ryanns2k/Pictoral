@@ -1,6 +1,7 @@
 <!doctype html><html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Presentation Gardens</title><meta name="theme-color" content="#c2307a">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:wght@600&display=swap" rel="stylesheet">
 <style>
 :root{--bg:#f6f1fb;--card:#fff;--ink:#2a1838;--line:#e3d6ee;--petal:#c2307a;color-scheme:light}
 *{box-sizing:border-box}[hidden]{display:none!important}
@@ -15,41 +16,154 @@ input[type=text],textarea{width:100%;font:inherit;padding:10px;margin-top:8px;bo
 #show{position:fixed;inset:0;background:#000;display:grid;place-content:center;padding:12px}
 #show .slide{width:min(100vw - 24px,(100vh - 90px)*4/3)}
 input[type=file]{position:absolute;opacity:0;width:1px}
-</style></head><body><main>
+#plot{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;padding:14px;min-height:340px;align-content:start;border-radius:24px;border:8px solid #4e9a51;background:repeating-linear-gradient(#8a5a36 0 26px,#7a4d2d 26px 34px)}
+#plot button{border:0;background:none;padding:2px;border-radius:12px;color:#fff;font-size:13px;overflow:hidden}#plot svg{width:100%;display:block}#plot span{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;text-shadow:0 1px 3px #000}
+.can,.drops{opacity:0}.wet .can{opacity:1;animation:pour 1.5s both}.wet .drops{animation:drip .5s .4s 2}
+@keyframes pour{30%,85%{transform:rotate(-20deg)}}@keyframes drip{0%{opacity:1}100%{opacity:1;transform:translateY(16px)}}
+.slide{position:relative}.slide b{font:700 calc(8cqw*var(--s,1)) inherit;font-size:calc(8cqw*var(--s,1))}.slide p{font-size:calc(5cqw*var(--s,1))}
+.slide.top img{order:-1}.slide.bottom img{order:1}.slide.side{display:grid;grid-template-columns:1fr 1fr;grid-template-rows:auto auto;align-content:center}.side img{grid-column:2;grid-row:1/3;width:100%;min-height:0}
+.slide.full img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}.full b,.full p{position:relative;z-index:1;text-shadow:0 0 6px #fff,0 0 3px #fff}.stk{position:absolute;right:4%;bottom:4%;font-size:12cqw;z-index:2}
+.fade{animation:fade .6s}.slidein{animation:slidein .5s}.zoom{animation:zoom .5s}.spin{animation:spin .7s}
+@keyframes fade{from{opacity:0}}@keyframes slidein{from{transform:translateX(100%)}}@keyframes zoom{from{transform:scale(.3);opacity:0}}@keyframes spin{from{transform:rotate(-180deg) scale(.3)}}
+@media (prefers-reduced-motion:reduce){.slidein,.zoom,.spin{animation:fade .4s}}
+#opts label{font-size:13px}#opts select{font:inherit;padding:6px}#opts input{width:40px;height:32px;border:0;padding:0;vertical-align:middle}
+#view{touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}#show .slide img,.slide img{position:absolute;flex:none;max-width:none;min-height:0;height:auto;cursor:grab}
+.slide b,.slide p{position:relative;z-index:1;pointer-events:none}.slide.ttop{justify-content:flex-start}.slide.tbot{justify-content:flex-end}.stk{pointer-events:none}
+.slide img.round{border-radius:8%}.slide img.shadow{border-radius:4%;box-shadow:0 3cqw 6cqw #0006}.slide img.polaroid{border:2cqw solid #fff;border-bottom-width:8cqw;box-shadow:0 2cqw 4cqw #0005}.slide img.circle{border-radius:50%;aspect-ratio:1;object-fit:cover}
+.slide b,.slide p{position:absolute;width:max-content;max-width:90%;transform:translate(-50%,-50%);pointer-events:auto;cursor:grab}
+.guide{position:absolute;z-index:3;pointer-events:none}.guide.deg{top:6px;left:6px;background:#000c;color:#fff;border-radius:8px;padding:2px 8px;font:14px system-ui;text-shadow:none}.guide.line{width:250%;border-top:2px dashed #ff2d95}
+#tabs{display:grid;grid-template-columns:repeat(5,1fr);gap:6px}#tabs button{border-radius:12px;padding:10px 2px}#panel{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:2px 10px}#panel button,#panel .b{padding:7px 11px}
+#editor{padding-top:8px}#editor .row{margin:7px 0;gap:6px}
+.ink{position:absolute;inset:0;width:100%;height:100%;z-index:2;pointer-events:none;fill:none;stroke-linecap:round;stroke-linejoin:round}#dcolor{width:44px;height:34px;border:0;padding:0;vertical-align:middle}
+button,.pick,.b,#gardens{font-family:Fraunces,Georgia,serif!important;font-weight:600}button,.pick,.b{font-size:15px}#looks button,#plots button,#days button{font-size:14px}
+button,.pick,.b{font-family:Fraunces,Georgia,serif!important;font-weight:600!important;font-size:15px}#plot button,#plots button,#days button{font-size:14px}#hand{position:fixed;width:74px;height:74px;z-index:30;pointer-events:none}#hand[hidden]{display:none}
+.tap{position:fixed;z-index:29;pointer-events:none;line-height:0;margin:-3px 0 0 -22px;transform-origin:22px 3px;animation:tap .6s ease-out forwards}@keyframes tap{0%{transform:translate(8px,10px) scale(1.15)}35%{transform:scale(.85)}70%{opacity:1}100%{opacity:0;transform:translate(6px,8px)}}@media (prefers-reduced-motion:reduce){.tap{display:none}}
+</style><link href="https://fonts.googleapis.com/css2?family=Fraunces:wght@600&display=swap" rel="stylesheet"></head><body><svg id="hand" viewBox="0 0 90 90" aria-hidden="true" hidden><g stroke="#2a1838" stroke-width="3" stroke-linejoin="round"><path d="M2 88L10 66L54 22L68 36L24 80Z" fill="#ffc53d"/><path d="M2 88L10 66L24 80Z" fill="#f3d2a8"/><path d="M2 88l3-9l6 6Z" fill="#2a1838"/><path d="M54 22l7-7q6-4 11 2t1 12l-5 7Z" fill="#ff8fab"/><path d="M28 52q-4-12 8-13l14 3q8-14 22-6l16 16q4 16-14 24l-20 6q-9 0-6-8l10-6q-14 4-18 1q-6-5 2-9l8-3q-16 5-22-5Z" fill="#ffd9b8"/></g></svg>
+<main id="garden">
 <a href="index.html">Back to photos</a>
 <h1>🌷 Presentation Gardens</h1>
+<p id="note" role="status">Tap the seed to water it and start a presentation. Tap a flower to open it.</p>
+<div id="plot"></div>
+</main>
+<main id="editor" hidden>
+<div class="row" style="justify-content:space-between"><button id="home">Back to garden</button><span><button id="uline">↶ Undo</button> <button id="rline">↷ Redo</button></span></div>
 <div id="view"></div>
 <div class="row"><button id="prev">Previous</button><span id="count"></span><button id="next">Next</button></div>
 <input type="text" id="title" placeholder="Slide title" aria-label="Slide title">
 <textarea id="body" rows="3" placeholder="Slide text" aria-label="Slide text"></textarea>
 <div class="row" id="colors"></div>
+<div class="row" id="opts"></div>
+<div class="row"><button id="left">Move earlier</button><button id="right">Move later</button><button id="dup">Copy slide</button><button id="all">Use this style on all slides</button></div>
+<div class="row"><label>Theme <select id="theme"></select></label></div>
+<p id="hint">Drag text or photos. Pinch or twist a photo with two fingers.</p>
+<div class="row" id="tools"><label>Size <input type="range" id="psize" min="10" max="150"></label><label>Rotate <input type="range" id="prot" min="-180" max="180"> <output id="deg">0°</output></label><label>Frame <select id="pframe"><option value="">None</option><option value="round">Rounded</option><option value="shadow">Shadow</option><option value="polaroid">Polaroid</option><option value="circle">Circle</option></select></label><button id="front">Bring to front</button></div>
 <div class="row"><label class="b">Add photo<input type="file" id="pic" accept="image/*"></label><button id="nopic">Remove photo</button></div>
 <div class="row"><button id="add">New slide</button><button id="del">Delete slide</button><button class="main" id="play">Present</button></div>
+<div class="row"><button id="dig">Delete whole presentation</button></div>
 <p id="msg" role="status"></p>
 </main>
 <div id="show" hidden><div id="stage"></div><div class="row" style="justify-content:center"><button id="back">Previous</button><button id="fwd">Next</button><button id="stop">Close</button></div></div>
 <script>
-const $=i=>document.getElementById(i),KEY='pictoral-gardens';
+const $=i=>document.getElementById(i),KEY='pictoral-decks';
 const blank=()=>({title:'',body:'',color:'#ffffff',pic:''});
-let slides,n=0;
-try{slides=JSON.parse(localStorage.getItem(KEY))}catch{}
-if(!slides?.length)slides=[blank()];
-function save(){try{localStorage.setItem(KEY,JSON.stringify(slides));$('msg').textContent='Saved on this phone.'}catch{$('msg').textContent='Storage is full, so recent changes aren’t saved. Remove a photo to fix this.'}}
+let decks,deck,slides,n=0,busy=false;
+try{decks=JSON.parse(localStorage.getItem(KEY));if(!decks){const old=JSON.parse(localStorage.getItem('pictoral-gardens'));decks=old?.length?[{id:1,color:'#e8559a',slides:old}]:[]}}catch{}
+decks=decks||[];
+function save(){if(deck)deck.slides=slides;try{localStorage.setItem(KEY,JSON.stringify(decks));$('msg').textContent='Saved on this phone.'}catch{$('msg').textContent='Storage is full, so recent changes aren’t saved. Remove a photo to fix this.'}}
+const COLORS=['#e8559a','#8e44c9','#f77f00','#e5383b','#3a7bd5','#f2b705'];
+const flower=c=>`<svg viewBox="-50 -50 100 100" aria-hidden="true"><path d="M0 0V46" stroke="#2f7d3f" stroke-width="7"/><ellipse cx="-13" cy="32" rx="14" ry="6" fill="#4e9a51" transform="rotate(30 -13 32)"/><g fill="${c}" stroke="#2a1838" stroke-width="2">${[0,72,144,216,288].map(a=>`<ellipse cy="-21" rx="13" ry="17" transform="rotate(${a})"/>`).join('')}<circle r="11" fill="#ffc53d"/></g></svg>`;
+const seed='<svg viewBox="-50 -50 100 100" aria-hidden="true"><ellipse cy="28" rx="30" ry="10" fill="#4a2f1d"/><path d="M0 2Q18 18 0 32Q-18 18 0 2Z" fill="#e0b877" stroke="#2a1838" stroke-width="3"/><g class="can"><path d="M2-38h28v24H2zM2-28L-16-20l-4-7L2-36M30-34q14 4 0 16" fill="#7db7e8" stroke="#2a1838" stroke-width="3"/></g><g class="drops" fill="#9fdcff"><circle cx="-18" cy="-12" r="3"/><circle cx="-11" cy="-4" r="3"/><circle cx="-16" cy="6" r="3"/></g></svg>';
+function plot(){const p=$('plot');p.textContent='';
+ const cell=(art,label,fn)=>{const b=document.createElement('button'),s=document.createElement('span');b.innerHTML=art;s.textContent=label;b.append(s);b.onclick=()=>fn(b);p.append(b)};
+ for(const d of decks)cell(flower(d.color),d.slides[0].title||'Untitled',()=>{if(!busy)open(d)});
+ cell(seed,'New seed',b=>{if(busy)return;busy=true;b.classList.add('wet');setTimeout(()=>{busy=false;const d={id:Date.now(),color:COLORS[decks.length%COLORS.length],slides:[blank()]};decks.push(d);open(d);save()},1600)})}
+function open(d){deck=d;slides=d.slides;n=0;$('garden').hidden=true;$('editor').hidden=false;$('msg').textContent='';load();scrollTo(0,0)}
+function close_(){deck=null;$('editor').hidden=true;$('garden').hidden=false;plot()}
+$('home').onclick=()=>{stroke=null;save();close_()};
+$('dig').onclick=()=>{if(!confirm('Delete this whole presentation and its flower?'))return;decks=decks.filter(d=>d!==deck);deck=null;save();close_()};
+let sel=0,textKey=null;
+const item=()=>textKey?(slides[n][textKey]||={x:50,y:textKey=='tpos'?22:80}):pics(slides[n])[sel];
+function pics(s){if(!s.pics){s.pics=s.pic?[{src:s.pic,x:50,y:65,w:55,r:0}]:[];s.pic=''}return s.pics}
+function place(i,q){i.style.cssText=`left:${q.x}%;top:${q.y}%;width:${q.w}%;transform:translate(-50%,-50%) rotate(${q.r}deg)`;i.className=q.frame||''}
+let doodling=false,stroke=null;
+const ink=s=>`<svg class="ink" viewBox="0 0 100 75" aria-hidden="true">${(s.doodles||[]).map(q=>`<polyline points="${q.pts}" stroke="${q.c}" stroke-width="${q.w}"/>`).join('')}</svg>`;
+const spot=e=>{const r=$('view').firstChild.getBoundingClientRect();return ((e.clientX-r.left)/r.width*100).toFixed(1)+','+((e.clientY-r.top)/r.height*75).toFixed(1)};
+function redraw(){$('view').querySelector('.ink').outerHTML=ink(slides[n])}
 function make(s){const d=document.createElement('div');d.className='slide';d.style.background=s.color;
  const t=document.createElement('b'),p=document.createElement('p');t.textContent=s.title;p.textContent=s.body;d.append(t);
- if(s.pic){const i=new Image();i.src=s.pic;i.alt='';d.append(i)}d.append(p);return d}
-function view(){const s=slides[n];$('view').replaceChildren(make(s));$('stage').replaceChildren(make(s));$('count').textContent=`Slide ${n+1} of ${slides.length}`}
-function load(){$('title').value=slides[n].title;$('body').value=slides[n].body;view()}
+ pics(s).forEach((q,k)=>{const i=new Image();i.src=q.src;i.alt='Slide photo '+(k+1);i.draggable=false;i.dataset.k=k;place(i,q);d.append(i)});d.append(p);
+ for(const [el,key,y] of [[t,'tpos',22],[p,'bpos',80]]){const q=s[key]||{x:50,y};el.dataset.t=key;el.style.left=q.x+'%';el.style.top=q.y+'%'}
+ d.insertAdjacentHTML('beforeend',ink(s));
+ d.style.color=s.ink||'#2a1838';if(s.color2)d.style.background=`linear-gradient(160deg,${s.color},${s.color2})`;d.style.fontFamily=s.font||'';d.style.textAlign=s.align||'center';d.style.setProperty('--s',s.size||1);if(s.layout)d.classList.add(s.layout);
+ if(s.sticker){const k=document.createElement('span');k.className='stk';k.textContent=s.sticker;d.append(k)}return d}
+function view(){const s=slides[n];$('view').replaceChildren(make(s));const shown=make(s);if(!$('show').hidden&&s.move)shown.classList.add(s.move);$('stage').replaceChildren(shown);for(const k in OPTS)$('o_'+k).value=s[k]??OPTS[k][2];for(const k in PICKS)$('o_'+k).value=s[k]||(k=='ink'?'#2a1838':s.color);tools();$('count').textContent=`Slide ${n+1} of ${slides.length}`}
+const OPTS={font:['Font',[['Classic',''],['Fancy','Georgia,serif'],['Handwritten','"Snell Roundhand","Brush Script MT",cursive'],['Typewriter','"Courier New",monospace'],['Bubbly','"Chalkboard SE","Comic Sans MS",cursive'],['Bold','Impact,"Arial Black",sans-serif']],''],size:['Text size',[['Small','.75'],['Medium','1'],['Large','1.3'],['Huge','1.6']],'1'],align:['Align',[['Center','center'],['Left','left'],['Right','right']],'center'],sticker:['Sticker',[['None',''],['Bee','🐝'],['Daisy','🌼'],['Tulip','🌷'],['Butterfly','🦋'],['Sparkles','✨'],['Heart','💖'],['Star','⭐']],''],move:['Transition',[['None',''],['Fade','fade'],['Slide in','slidein'],['Zoom','zoom'],['Spin','spin']],'']};
+const PICKS={ink:'Text color',color:'Background',color2:'Gradient'};
+for(const [k,[label,list]] of Object.entries(OPTS)){const l=document.createElement('label'),q=document.createElement('select');l.textContent=label+' ';q.id='o_'+k;for(const [t,v] of list)q.add(new Option(t,v));q.onchange=()=>{slides[n][k]=q.value;view();save()};l.append(q);$('opts').append(l)}
+for(const [k,label] of Object.entries(PICKS)){const l=document.createElement('label'),q=document.createElement('input');l.textContent=label+' ';q.type='color';q.id='o_'+k;q.oninput=()=>{slides[n][k]=q.value;view();save()};l.append(q);$('opts').append(l)}
+const move=d=>{const to=n+d;if(to<0||to>=slides.length)return;[slides[n],slides[to]]=[slides[to],slides[n]];n=to;load();save()};
+$('left').onclick=()=>move(-1);$('right').onclick=()=>move(1);
+$('dup').onclick=()=>{slides.splice(n+1,0,structuredClone(slides[n]));n++;load();save()};
+$('all').onclick=()=>{const s=slides[n];for(const o of slides)for(const k of ['color','color2',...Object.keys(OPTS),'ink'])o[k]=s[k];load();save()};
+const THEMES={'Choose…':0,Midnight:['#0f1020','#2b2d5c','#ffffff',''],Sunset:['#ff9a8b','#ffd3a5','#3b1530','Georgia,serif'],Mint:['#e8fff4','#bdf0d8','#10392a',''],Editorial:['#f4f1ea','','#111111','Georgia,serif'],Neon:['#120021','#3b0066','#5cffd1','Impact,"Arial Black",sans-serif'],Blush:['#fff0f5','#ffc9dd','#6a1140','']};
+for(const k in THEMES)$('theme').add(new Option(k));
+$('theme').onchange=e=>{const t=THEMES[e.target.value];if(!t)return;const [color,color2,ink,font]=t;Object.assign(slides[n],{color,color2,ink,font});view();save();e.target.value='Choose…'};
+const cur=()=>pics(slides[n])[sel];
+const snap=r=>{const s=Math.round(r/45)*45;return Math.abs(r-s)<4?s:r};
+function unguide(){$('view').querySelectorAll('.guide').forEach(e=>e.remove())}
+function guides(q){unguide();const d=$('view').firstChild,add=(cls,css,text)=>{const e=document.createElement('span');e.className='guide '+cls;e.style.cssText=css;e.textContent=text||'';d.append(e)};
+ add('deg','',Math.round(q.r)+'°');if(Math.round(q.r)%45===0)for(const a of [0,90])add('line',`left:${q.x}%;top:${q.y}%;transform:translate(-50%,-50%) rotate(${q.r+a}deg)`)}
+function tools(){const q=cur();$('tools').hidden=$('nopic').hidden=!q;if(q){$('psize').value=q.w;$('prot').value=q.r;$('deg').value=Math.round(q.r)+'°';$('pframe').value=q.frame||''}}
+function tweak(){const q=cur(),i=$('view').querySelector(`img[data-k="${sel}"]`);if(q&&i)place(i,q)}
+$('psize').oninput=e=>{cur().w=+e.target.value;tweak();save()};$('prot').oninput=e=>{const q=cur();q.r=snap(+e.target.value);e.target.value=q.r;tweak();guides(q);$('deg').value=Math.round(q.r)+'°';save()};$('prot').onchange=unguide;
+$('pframe').onchange=e=>{cur().frame=e.target.value;tweak();save()};
+$('front').onclick=()=>{const a=pics(slides[n]);a.push(...a.splice(sel,1));sel=a.length-1;view();save()};
+const touch=new Map();let start;
+const grab=()=>{const q=item(),p=[...touch.values()];if(!q||!p.length){start=null;return}start={q:{...q},p:p.map(o=>({...o}))}};
+const mid=p=>p.length>1?{x:(p[0].x+p[1].x)/2,y:(p[0].y+p[1].y)/2,d:Math.hypot(p[1].x-p[0].x,p[1].y-p[0].y),a:Math.atan2(p[1].y-p[0].y,p[1].x-p[0].x)}:p[0];
+$('view').onpointerdown=e=>{if(doodling){if(stroke)return;e.preventDefault();$('view').setPointerCapture(e.pointerId);const a=spot(e);stroke={c:$('dcolor').value,w:+$('dsize').value/2,pts:a+' '+a,id:e.pointerId};(slides[n].doodles||=[]).push(stroke);gone=[];redraw();return}
+ if(!touch.size){const k=e.target.dataset.t;if(k){textKey=k}else{if(e.target.tagName!='IMG')return;textKey=null;sel=+e.target.dataset.k;tools()}}if(touch.size>1)return;e.preventDefault();$('view').setPointerCapture(e.pointerId);touch.set(e.pointerId,{x:e.clientX,y:e.clientY});grab()};
+$('view').onpointermove=e=>{if(stroke){if(e.pointerId===stroke.id){stroke.pts+=' '+spot(e);redraw()}return}
+ if(!touch.has(e.pointerId)||!start)return;touch.set(e.pointerId,{x:e.clientX,y:e.clientY});const q=item(),a=mid(start.p),b=mid([...touch.values()]),r=$('view').getBoundingClientRect();
+ q.x=Math.max(0,Math.min(100,start.q.x+(b.x-a.x)/r.width*100));q.y=Math.max(0,Math.min(100,start.q.y+(b.y-a.y)/r.height*100));
+ if(!textKey&&a.d&&b.d){q.w=Math.max(10,Math.min(150,start.q.w*b.d/a.d));q.r=snap(((start.q.r+(b.a-a.a)*180/Math.PI+540)%360)-180)}
+ if(textKey){const el=$('view').querySelector(`[data-t="${textKey}"]`);el.style.left=q.x+'%';el.style.top=q.y+'%'}else{tweak();guides(q);$('deg').value=Math.round(q.r)+'°';$('prot').value=q.r}};
+$('view').onpointerup=$('view').onpointercancel=e=>{if(stroke){if(e.pointerId===stroke.id){delete stroke.id;stroke=null;view();save()}return}
+ if(!touch.delete(e.pointerId))return;grab();tools();if(!touch.size)unguide();save()};
+let gone=[];
+$('uline').onclick=()=>{const q=slides[n].doodles?.pop();if(q){gone.push(q);view();save()}};
+$('rline').onclick=()=>{const q=gone.pop();if(q){(slides[n].doodles||=[]).push(q);view();save()}};
+function load(){gone=[];sel=0;$('title').value=slides[n].title;$('body').value=slides[n].body;view()}
 function go(d){n=Math.max(0,Math.min(slides.length-1,n+d));load()}
 for(const k of ['title','body'])$(k).oninput=e=>{slides[n][k]=e.target.value;view();save()};
-for(const [name,c] of [['White','#ffffff'],['Pink','#ffd6e8'],['Lavender','#e6d8ff'],['Sky','#d3ecff'],['Leaf','#d9f2d0'],['Sunny','#fff0b8']]){const b=document.createElement('button');b.className='sw';b.style.background=c;b.setAttribute('aria-label',name+' background');b.onclick=()=>{slides[n].color=c;view();save()};$('colors').append(b)}
+for(const [name,c] of [['White','#ffffff'],['Pink','#ffd6e8'],['Lavender','#e6d8ff'],['Sky','#d3ecff'],['Leaf','#d9f2d0'],['Sunny','#fff0b8']]){const b=document.createElement('button');b.className='sw';b.style.background=c;b.setAttribute('aria-label',name+' background');b.onclick=()=>{slides[n].color=c;slides[n].color2='';view();save()};$('colors').append(b)}
 $('pic').onchange=e=>{const f=e.target.files[0],s=slides[n];if(!f)return;e.target.value='';const im=new Image(),u=URL.createObjectURL(f);
- im.onload=()=>{const k=Math.min(1,900/Math.max(im.width,im.height)),c=document.createElement('canvas');c.width=im.width*k;c.height=im.height*k;c.getContext('2d').drawImage(im,0,0,c.width,c.height);URL.revokeObjectURL(u);s.pic=c.toDataURL('image/jpeg',.8);view();save()};
+ im.onload=()=>{const k=Math.min(1,900/Math.max(im.width,im.height)),c=document.createElement('canvas');c.width=im.width*k;c.height=im.height*k;c.getContext('2d').drawImage(im,0,0,c.width,c.height);URL.revokeObjectURL(u);pics(s).push({src:c.toDataURL('image/jpeg',.8),x:50,y:60,w:55,r:0});sel=s.pics.length-1;view();save()};
  im.onerror=()=>{$('msg').textContent='That photo couldn’t be opened. Try a screenshot of it.'};im.src=u};
-$('nopic').onclick=()=>{slides[n].pic='';view();save()};
+$('nopic').onclick=()=>{pics(slides[n]).splice(sel,1);sel=0;view();save()};
 $('add').onclick=()=>{slides.splice(++n,0,blank());load();save()};
 $('del').onclick=()=>{if(!confirm('Delete this slide?'))return;slides.splice(n,1);if(!slides.length)slides=[blank()];go(0);save()};
 $('prev').onclick=$('back').onclick=()=>go(-1);$('next').onclick=$('fwd').onclick=()=>go(1);
-$('play').onclick=()=>{n=0;load();$('show').hidden=false};$('stop').onclick=()=>$('show').hidden=true;
-load();
+$('play').onclick=()=>{n=0;$('show').hidden=false;load()};$('stop').onclick=()=>$('show').hidden=true;
+(()=>{const lab=i=>$(i).closest('label'),row=(...a)=>{const d=document.createElement('div');d.className='row';d.append(...a);return d};
+const TABS={Text:[$('title'),$('body'),row(lab('o_font'),lab('o_size'),lab('o_align'),lab('o_ink'))],
+Style:[row(lab('theme')),$('colors'),row(lab('o_color'),lab('o_color2'),lab('o_sticker'),lab('o_move'),$('all'))],
+Photos:[$('hint'),row(lab('pic'),$('nopic')),$('tools')],
+Draw:(()=>{const d=document.createElement('div');d.innerHTML='<p>Draw on the slide with your finger.</p><div class="row"><label>Color <input type="color" id="dcolor" value="#e8559a"></label><label>Thickness <input type="range" id="dsize" min="1" max="10" value="3"></label></div><div class="row"><button id="dclear">Erase drawing</button></div>';
+d.querySelector('#dclear').onclick=()=>{slides[n].doodles=[];view();save()};return [d]})(),
+Slides:[row($('add'),$('dup'),$('left'),$('right'),$('del'),$('dig'))]};
+const nav=$('count').parentNode;nav.append($('play'));const bar=row(),box=document.createElement('div');box.id='panel';bar.id='tabs';nav.after(bar,box,$('msg'));
+for(const [name,items] of Object.entries(TABS)){const b=document.createElement('button'),sec=document.createElement('div');b.textContent=name;if(name=='Draw')b.insertAdjacentHTML('afterbegin','<svg viewBox="0 0 48 40" width="24" height="20" aria-hidden="true" style="vertical-align:middle;margin-right:4px" stroke="#2a1838" stroke-width="2" stroke-linejoin="round"><path d="M8 36L11 27L34 4L41 11L18 34Z" fill="#ffc53d"/><path d="M8 36L11 27L18 34Z" fill="#f3d3a8"/><path d="M34 4L37 1Q43 1 44 8L41 11Z" fill="#ff8fab"/><path d="M19 23Q27 15 31 20Q33 24 27 28Q37 22 39 27Q39 31 30 35Q38 33 37 37Q28 42 19 37Q12 30 19 23Z" fill="#ffd9b8"/></svg>');sec.append(...items);sec.hidden=name!='Text';b.className=sec.hidden?'':'main';b.setAttribute('aria-pressed',!sec.hidden);
+ b.onclick=()=>{doodling=name=='Draw';for(const s of box.children)s.hidden=s!==sec;for(const o of bar.children){o.className=o===b?'main':'';o.setAttribute('aria-pressed',o===b)}};bar.append(b);box.append(sec)}
+for(const e of [...$('editor').children])if(e.classList.contains('row')&&!e.children.length&&e!==bar)e.remove();$('opts')?.remove()})();
+plot();
+(()=>{const hd=document.getElementById('hand');let start=null,moved=false;
+const down=(x,y)=>{start=[x,y];moved=false};
+const move=(x,y)=>{if(!start)return;if(!moved&&Math.hypot(x-start[0],y-start[1])<8)return;moved=true;hd.removeAttribute('hidden');hd.style.left=x-2+'px';hd.style.top=y-72+'px'};
+const up=()=>{if(start&&!moved){const s=document.createElement('span');s.className='tap';s.setAttribute('aria-hidden','true');s.innerHTML='<svg viewBox="0 0 60 70" width="54" height="63"><path d="M18 40V10q0-7 6-7t6 7v20q2-5 8-3t4 6q4-3 8-1t3 6q5-1 6 5v10q-2 15-13 20H27q-8-4-12-13L7 46q-2-7 4-7t7 8Z" fill="#ffd9b8" stroke="#2a1838" stroke-width="3" stroke-linejoin="round"/></svg>';s.style.left=start[0]+'px';s.style.top=start[1]+'px';document.body.append(s);setTimeout(()=>s.remove(),600)}start=null;hd.setAttribute('hidden','')};
+const o={capture:true,passive:true};
+addEventListener('touchstart',e=>{if(e.touches.length==1)down(e.touches[0].clientX,e.touches[0].clientY);else moved=true},o);
+addEventListener('touchmove',e=>move(e.touches[0].clientX,e.touches[0].clientY),o);
+addEventListener('touchend',e=>{if(!e.touches.length)up()},o);addEventListener('touchcancel',()=>{start=null;hd.setAttribute('hidden','')},o);
+addEventListener('mousedown',e=>down(e.clientX,e.clientY),o);addEventListener('mousemove',e=>{if(e.buttons)move(e.clientX,e.clientY)},o);addEventListener('mouseup',up,o)})();
 </script></body></html>

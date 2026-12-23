@@ -5,6 +5,7 @@
 <link rel="manifest" href="manifest.json"><link rel="apple-touch-icon" href="icon-180.png"><meta name="theme-color" content="#c2307a">
 <meta name="claude:search" content="Pictoral is a photo editor with a flower icon. Open a photo, auto-fix it, apply looks and sliders, blur parts with a pencil, and save the result.">
 <link href="https://fonts.googleapis.com/css2?family=Fraunces:wght@600&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:wght@600&display=swap" rel="stylesheet">
 <style>
 :root{--bg:#f6f1fb;--card:#fff;--ink:#2a1838;--soft:#6e5c7d;--petal:#c2307a;--on:#fff;--line:#e3d6ee}
 @media (prefers-color-scheme:dark){:root:not([data-theme=light]){--bg:#1b1023;--card:#2a1a35;--ink:#f5ebfb;--soft:#bba8ca;--petal:#ff8fc4;--on:#2a0a1b;--line:#43304f;color-scheme:dark}}
@@ -59,10 +60,32 @@ body{touch-action:manipulation}#cv{user-select:none;-webkit-user-select:none;-we
 #frame.post{width:min(92vw,(100vh - 230px)*4/5);aspect-ratio:auto;background:#fff;color:#111;text-shadow:none}.post #shot{aspect-ratio:4/5;height:auto;background:#000}.post #chrome span{position:static;display:block;padding:10px 12px}.post #chrome .top{position:absolute;top:0}.post #frame{overflow:hidden}
 .post #shot{margin-top:40px}
 #rave{position:fixed;inset:0;z-index:16;background:#0b0a22;color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:8px}#stage{width:min(100%,(100vh - 130px)*3/4);max-height:none;border-radius:16px}
-</style></head><body><div id="load" role="status" hidden><p>Loading your photo…</p></div>
+
+#cal{position:fixed;inset:0;z-index:14;background:var(--bg);overflow:auto;padding:max(12px,env(safe-area-inset-top)) 8px 20px;text-align:center}#cal .row{justify-content:space-between;align-items:center;max-width:480px;margin:auto}
+#days{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;max-width:480px;margin:0 auto 12px}#days button{border:0;background:none;padding:0;border-radius:8px;font-size:12px}#days span{display:block;position:relative}#days svg{width:100%;display:block}#days img{position:absolute;inset:18%;width:64%;height:64%;border-radius:50%;object-fit:cover}
+#bowl{position:fixed;inset:0;z-index:17;background:var(--bg);display:flex;flex-direction:column;align-items:center;justify-content:center;padding:8px}#bowl h2,#bowl p{margin:4px 0}#lane{width:min(100%,(100vh - 210px)*3/4);max-height:none;border-radius:16px}
+button,.pick,.b,#gardens{font-family:Fraunces,Georgia,serif!important;font-weight:600}button,.pick,.b{font-size:15px}#looks button,#plots button,#days button{font-size:14px}
+button,.pick,.b{font-family:Fraunces,Georgia,serif!important;font-weight:600!important;font-size:15px}#plot button,#plots button,#days button{font-size:14px}#hand{position:fixed;width:74px;height:74px;z-index:30;pointer-events:none}#hand[hidden]{display:none}
+.tap{position:fixed;z-index:29;pointer-events:none;line-height:0;margin:-3px 0 0 -22px;transform-origin:22px 3px;animation:tap .6s ease-out forwards}@keyframes tap{0%{transform:translate(8px,10px) scale(1.15)}35%{transform:scale(.85)}70%{opacity:1}100%{opacity:0;transform:translate(6px,8px)}}@media (prefers-reduced-motion:reduce){.tap{display:none}}
+#rem{max-width:480px;margin:12px auto}#rem input{font:inherit;padding:9px;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--ink);max-width:100%}#rtext{width:100%}#rem .row{justify-content:center;flex-wrap:wrap}.rem{background:var(--card);border-radius:14px;padding:8px;margin:8px 0}.rem img{max-width:120px;border-radius:10px;display:block;margin:auto}.rem button{margin:4px}
+#days .nag{position:absolute;top:-6px;right:-4px;width:78%;pointer-events:none;z-index:2}#days .nag>svg{width:100%;height:auto}#days .nag .clk{position:absolute;width:55%;left:-8%;bottom:-22%}#days .nag.hot .clk{animation:ring .5s infinite}@keyframes ring{25%{transform:rotate(-14deg)}75%{transform:rotate(14deg)}}@media (prefers-reduced-motion:reduce){#days .nag.hot .clk{animation:none}}
+#alarm{position:fixed;inset:0;z-index:25;background:var(--bg);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;padding:20px;text-align:center;overflow:auto}
+#apic{max-width:100%;max-height:45vh;border-radius:20px}#atext{margin:0;font-size:30px;overflow-wrap:anywhere}#awhen{margin:0;font-size:18px}.abee{font-size:64px;animation:ring .4s infinite}#alarm button{min-width:220px;font-size:18px}
+@media (prefers-reduced-motion:reduce){.abee{animation:none}}
+#okay{position:fixed;inset:0;z-index:24;background:#0008;display:grid;place-items:center;padding:20px;text-align:center}#okay>div{background:var(--card);border-radius:22px;padding:18px;max-width:340px;overflow-wrap:anywhere}
+</style><link href="https://fonts.googleapis.com/css2?family=Fraunces:wght@600&display=swap" rel="stylesheet"></head><body><div id="load" role="status" hidden><p>Loading your photo…</p></div>
 <div id="splash" aria-hidden="true"><svg viewBox="-50 -50 100 100"><g fill="#c2307a"><ellipse cy="-27" rx="17" ry="22" transform="rotate(0)"/><ellipse cy="-27" rx="17" ry="22" transform="rotate(72)"/><ellipse cy="-27" rx="17" ry="22" transform="rotate(144)"/><ellipse cy="-27" rx="17" ry="22" transform="rotate(216)"/><ellipse cy="-27" rx="17" ry="22" transform="rotate(288)"/></g><circle r="14" fill="#ffc53d"/></svg><b>Pictoral</b></div>
 <div id="mock" role="dialog" aria-label="Social preview" hidden><div id="frame"><img id="shot" alt="Your photo in the preview"><div id="chrome"></div></div><div class="row"><button id="fit">Show whole photo</button><button id="shut">Close</button></div></div>
 <div id="rave" role="dialog" aria-label="Bee Rave" hidden><canvas id="stage" aria-label="Bugs on a garden stage"></canvas><p id="hear" role="status"></p><div class="row"><button id="listen" class="main">Start listening</button><button id="leave">Close</button></div></div>
+<div id="cal" role="dialog" aria-label="Flower calendar" hidden><div class="row"><button id="pm" aria-label="Previous month">‹</button><h2 id="month"></h2><button id="nm" aria-label="Next month">›</button></div><div id="days"></div>
+<section id="rem"><h2>Reminders</h2><button id="dayphoto" hidden>Open this day’s photo</button><div id="remlist"></div>
+<input id="rtext" maxlength="80" placeholder="Remind me to…" aria-label="Reminder">
+<div class="row"><input type="date" id="rdate" aria-label="Date"><input type="time" id="rtime" aria-label="Time" value="09:00"></div>
+<div class="row"><label class="pick">Add picture<input type="file" id="rpic" accept="image/*"></label><button id="radd" class="main">Set reminder</button></div><p id="rmsg" role="status"></p></section><button id="calclose">Close</button></div>
+<div id="bowl" role="dialog" aria-label="Bowling Lanez" hidden><h2>Bowling Lanez</h2><p id="score"></p><canvas id="lane" aria-label="Bowling lane"></canvas><p id="call" role="status"></p><div class="row"><button id="roll" class="main">Bowl</button><button id="quit">Close</button></div></div>
+<svg id="hand" viewBox="0 0 90 90" aria-hidden="true" hidden><g stroke="#2a1838" stroke-width="3" stroke-linejoin="round"><path d="M2 88L10 66L54 22L68 36L24 80Z" fill="#ffc53d"/><path d="M2 88L10 66L24 80Z" fill="#f3d2a8"/><path d="M2 88l3-9l6 6Z" fill="#2a1838"/><path d="M54 22l7-7q6-4 11 2t1 12l-5 7Z" fill="#ff8fab"/><path d="M28 52q-4-12 8-13l14 3q8-14 22-6l16 16q4 16-14 24l-20 6q-9 0-6-8l10-6q-14 4-18 1q-6-5 2-9l8-3q-16 5-22-5Z" fill="#ffd9b8"/></g></svg>
+<div id="alarm" role="alertdialog" aria-labelledby="atext" hidden><div class="abee">🐝⏰</div><img id="apic" alt="Reminder picture" hidden><h2 id="atext"></h2><p id="awhen"></p><button id="astop" class="main">Stop alarm</button><button id="asnooze">Snooze 5 minutes</button></div>
+<div id="okay" role="alertdialog" aria-labelledby="okh" hidden><div><h2 id="okh">✅ Reminder set</h2><p id="oktext"></p><p id="oknote" role="status"></p><button id="okbtn" class="main">OK</button></div></div>
 <main>
 <header>
 <svg width="38" height="38" viewBox="-50 -50 100 100" aria-hidden="true" id="logo"><g fill="var(--petal)"><ellipse cy="-27" rx="17" ry="22"/><ellipse cy="-27" rx="17" ry="22" transform="rotate(72)"/><ellipse cy="-27" rx="17" ry="22" transform="rotate(144)"/><ellipse cy="-27" rx="17" ry="22" transform="rotate(216)"/><ellipse cy="-27" rx="17" ry="22" transform="rotate(288)"/></g><circle r="14" fill="#ffc53d"/></svg>
@@ -76,17 +99,20 @@ body{touch-action:manipulation}#cv{user-select:none;-webkit-user-select:none;-we
 <label class="pick">Upload a photo<input type="file" id="file" accept="image/*"></label><p></p></div>
 <details id="mine"><summary>🌷 Your Garden</summary><p id="none">Photos you work on are planted here.</p><div id="plots"></div></details>
 <div id="editor" hidden>
-<canvas id="cv" aria-label="Your photo"></canvas>
 <div class="row" style="justify-content:center"><button id="back" disabled>↶ Undo</button><button id="forward" disabled>↷ Redo</button></div>
+<canvas id="cv" aria-label="Your photo"></canvas>
 <div class="row"><button id="home">Home</button><button id="again">New photo</button><button class="main" id="auto">Auto fix</button><button id="before">Hold for original</button><button id="fixbtn" aria-pressed="false">Blemish fix</button><button id="blurbtn" aria-expanded="false">Blur</button><button id="filterbtn" aria-expanded="false">Filters</button><button id="rot">Rotate</button><button id="reset">Reset</button><button id="save" hidden>Save photo</button></div>
 <section id="fixbox" hidden><p>Tap each spot on the photo.</p><label class="s"><span>Spot size</span><input type="range" id="spot" min="5" max="50" value="15"></label><div class="row"><button id="unspot">Undo spot</button></div></section>
 <div class="row" id="looks" hidden></div>
 <section id="blurbox" hidden></section>
+<div class="row" style="justify-content:center"><button id="post" class="main">Post to Instagram / TikTok</button></div>
 <div class="row" id="previews"><button data-p="story">Instagram Story preview</button><button data-p="post">Instagram Post preview</button><button data-p="tiktok">TikTok Picture preview</button></div>
 <section id="sliders"></section>
 <p id="msg" role="status"></p>
 </div>
 <button id="ravebtn" class="main" style="display:block;width:100%;margin-top:16px">🐝 Bee Rave 🎶</button>
+<button id="bowlbtn" style="display:block;width:100%;margin-top:10px">🎳 Bowling Lanez</button>
+<button id="calbtn" style="display:block;width:100%;margin-top:10px">📅 Flower Calendar</button>
 <a id="gardens" href="gardens.html"><svg viewBox="-50 -50 100 100" width="44" height="44" aria-hidden="true"><ellipse cy="-26" rx="7" ry="21" fill="#fff" stroke="#8a6f9c" transform="rotate(0)"/><ellipse cy="-26" rx="7" ry="21" fill="#fff" stroke="#8a6f9c" transform="rotate(30)"/><ellipse cy="-26" rx="7" ry="21" fill="#fff" stroke="#8a6f9c" transform="rotate(60)"/><ellipse cy="-26" rx="7" ry="21" fill="#fff" stroke="#8a6f9c" transform="rotate(90)"/><ellipse cy="-26" rx="7" ry="21" fill="#fff" stroke="#8a6f9c" transform="rotate(120)"/><ellipse cy="-26" rx="7" ry="21" fill="#fff" stroke="#8a6f9c" transform="rotate(150)"/><ellipse cy="-26" rx="7" ry="21" fill="#fff" stroke="#8a6f9c" transform="rotate(180)"/><ellipse cy="-26" rx="7" ry="21" fill="#fff" stroke="#8a6f9c" transform="rotate(210)"/><ellipse cy="-26" rx="7" ry="21" fill="#fff" stroke="#8a6f9c" transform="rotate(240)"/><ellipse cy="-26" rx="7" ry="21" fill="#fff" stroke="#8a6f9c" transform="rotate(270)"/><ellipse cy="-26" rx="7" ry="21" fill="#fff" stroke="#8a6f9c" transform="rotate(300)"/><ellipse cy="-26" rx="7" ry="21" fill="#fff" stroke="#8a6f9c" transform="rotate(330)"/><circle r="14" fill="#ffc53d"/></svg><svg viewBox="-50 -50 100 100" width="44" height="44" aria-hidden="true"><path d="M0 10V48" stroke="#2f7d3f" stroke-width="7"/><path d="M-27-38L-13-22L0-44L13-22L27-38Q36 14 0 14Q-36 14-27-38Z" fill="#e5383b"/></svg><svg viewBox="-50 -50 100 100" width="44" height="44" aria-hidden="true"><ellipse cy="-28" rx="7" ry="20" fill="#f7b500" stroke="#8a6f9c" transform="rotate(0)"/><ellipse cy="-28" rx="7" ry="20" fill="#f7b500" stroke="#8a6f9c" transform="rotate(22)"/><ellipse cy="-28" rx="7" ry="20" fill="#f7b500" stroke="#8a6f9c" transform="rotate(45)"/><ellipse cy="-28" rx="7" ry="20" fill="#f7b500" stroke="#8a6f9c" transform="rotate(67)"/><ellipse cy="-28" rx="7" ry="20" fill="#f7b500" stroke="#8a6f9c" transform="rotate(90)"/><ellipse cy="-28" rx="7" ry="20" fill="#f7b500" stroke="#8a6f9c" transform="rotate(112)"/><ellipse cy="-28" rx="7" ry="20" fill="#f7b500" stroke="#8a6f9c" transform="rotate(135)"/><ellipse cy="-28" rx="7" ry="20" fill="#f7b500" stroke="#8a6f9c" transform="rotate(157)"/><ellipse cy="-28" rx="7" ry="20" fill="#f7b500" stroke="#8a6f9c" transform="rotate(180)"/><ellipse cy="-28" rx="7" ry="20" fill="#f7b500" stroke="#8a6f9c" transform="rotate(202)"/><ellipse cy="-28" rx="7" ry="20" fill="#f7b500" stroke="#8a6f9c" transform="rotate(225)"/><ellipse cy="-28" rx="7" ry="20" fill="#f7b500" stroke="#8a6f9c" transform="rotate(247)"/><ellipse cy="-28" rx="7" ry="20" fill="#f7b500" stroke="#8a6f9c" transform="rotate(270)"/><ellipse cy="-28" rx="7" ry="20" fill="#f7b500" stroke="#8a6f9c" transform="rotate(292)"/><ellipse cy="-28" rx="7" ry="20" fill="#f7b500" stroke="#8a6f9c" transform="rotate(315)"/><ellipse cy="-28" rx="7" ry="20" fill="#f7b500" stroke="#8a6f9c" transform="rotate(337)"/><circle r="21" fill="#6b3f1d"/></svg><span>Presentation Gardens</span></a>
 </main>
 <script>
@@ -130,7 +156,7 @@ garden();shop();icon();if(G.name)rename();
 $('again').onclick=()=>$('file').click();
 const KEYS={brightness:'Brightness',contrast:'Contrast',saturation:'Color',warmth:'Warmth',shadows:'Shadows',sharpness:'Sharpen',vignette:'Vignette',blur:'Blur'};
 const LOOKS={Natural:{},Bloom:{brightness:8,saturation:18,warmth:8,shadows:15},Golden:{warmth:35,contrast:8,saturation:10,vignette:20},Crisp:{contrast:20,sharpness:40,saturation:8},Film:{contrast:-10,saturation:-20,warmth:12,shadows:25,vignette:25},Mono:{saturation:-100,contrast:18},Cool:{warmth:-30,contrast:8},Vivid:{saturation:40,contrast:12},Faded:{contrast:-25,shadows:35,saturation:-10},Noir:{saturation:-100,contrast:40,vignette:45},Sunset:{warmth:55,saturation:22,contrast:10,brightness:-4},Peachy:{warmth:25,brightness:12,contrast:-8,shadows:20},Arctic:{warmth:-55,brightness:8,saturation:-12,contrast:12},Moody:{brightness:-18,contrast:22,saturation:-25,vignette:40},Pop:{saturation:60,contrast:28,sharpness:25},Pastel:{brightness:18,contrast:-28,saturation:12,shadows:30},Vintage:{warmth:30,saturation:-35,contrast:-12,shadows:35,vignette:35},Sepia:{saturation:-85,warmth:60,contrast:5},Airy:{brightness:22,contrast:-10,shadows:35,saturation:-5},Drama:{contrast:45,saturation:-10,sharpness:45,vignette:30},Forest:{warmth:-12,saturation:20,contrast:15,brightness:-8},Dreamy:{brightness:14,contrast:-22,warmth:12,saturation:8,shadows:28},Silver:{saturation:-100,brightness:14,contrast:-10,shadows:30},Night:{shadows:65,brightness:10,contrast:8,warmth:-10}};
-let img=null,v={},turn=0,orig=false,queued=false,part=false,strokes=[],line=null,cur=null,curBlob=null,timer,spots=[],fixing=false,past=[],at=-1,snapTimer;
+let img=null,v={},turn=0,orig=false,queued=false,part=false,strokes=[],line=null,cur=null,curBlob=null,timer,spots=[],fixing=false,past=[],at=-1,snapTimer,mems=[],curTaken=0;
 const clamp=(k,n)=>Math.max(k=='sharpness'||k=='vignette'||k=='blur'?0:-100,Math.min(100,Math.round(+n)||0));
 
 for(const k in KEYS){const l=document.createElement('label');l.className='s';
@@ -139,7 +165,7 @@ $('sliders').append(l);l.querySelector('input').oninput=e=>{v[k]=+e.target.value
 function set(n){const keep=v.blur;v={};for(const k in KEYS){v[k]=clamp(k,k=='blur'&&n.blur==null?keep:n[k]);$('r_'+k).value=v[k];$('o_'+k).value=v[k]}draw()}
 for(const n in LOOKS){const b=document.createElement('button');b.textContent=n;b.onclick=()=>set({...LOOKS[n],blur:v.blur});$('looks').append(b)}
 $('blurbox').append($('r_blur').parentNode);
-$('blurbox').insertAdjacentHTML('beforeend','<div class="row"><button id="whole">Whole photo</button><button id="pencil">✏️ Pencil</button><button id="undo">Undo stroke</button><button id="clear">Clear</button></div><label class="s"><span>Pencil size</span><input type="range" id="size" min="2" max="20" value="7"></label>');
+$('blurbox').insertAdjacentHTML('beforeend','<div class="row"><button id="whole">Whole photo</button><button id="pencil"><svg viewBox="0 0 48 40" width="30" height="25" aria-hidden="true" style="vertical-align:middle;margin-right:4px" stroke="#2a1838" stroke-width="2" stroke-linejoin="round"><path d="M8 36L11 27L34 4L41 11L18 34Z" fill="#ffc53d"/><path d="M8 36L11 27L18 34Z" fill="#f3d3a8"/><path d="M34 4L37 1Q43 1 44 8L41 11Z" fill="#ff8fab"/><path d="M19 23Q27 15 31 20Q33 24 27 28Q37 22 39 27Q39 31 30 35Q38 33 37 37Q28 42 19 37Q12 30 19 23Z" fill="#ffd9b8"/></svg>Pencil</button><button id="undo">Undo stroke</button><button id="clear">Clear</button></div><label class="s"><span>Pencil size</span><input type="range" id="size" min="2" max="20" value="7"></label>');
 function sync(){for(const [id,on] of [['whole',!part],['pencil',part]]){$(id).classList.toggle('main',on);$(id).setAttribute('aria-pressed',on)}cv.style.touchAction=fixing||part&&!$('blurbox').hidden?'none':'manipulation'}
 function fix(on){fixing=on;if(on)part=false;sync();$('fixbox').hidden=!on;$('fixbtn').setAttribute('aria-pressed',on);$('fixbtn').classList.toggle('main',on)}
 $('fixbtn').onclick=()=>fix(!fixing);$('unspot').onclick=()=>{spots.pop();draw()};
@@ -200,13 +226,14 @@ async function unheic(f){if(!window.heic2any)await new Promise((ok,no)=>{const s
 return [await heic2any({blob:f,toType:'image/jpeg',quality:.9})].flat()[0]}
 const flower=big.cloneNode(true);$('load').prepend(flower);
 $('file').onchange=async e=>{const f=e.target.files[0];if(!f)return;e.target.value='';
-$('load').hidden=false;let u;
+$('load').hidden=false;let u,taken=Date.now();
+try{const m=(await f.slice(0,262144).text()).match(/((?:19|20)\d\d):(\d\d):(\d\d) \d\d:\d\d:\d\d/);if(m)taken=new Date(+m[1],m[2]-1,+m[3],12).getTime()}catch{}
 try{let im;try{u=URL.createObjectURL(f);im=await read(u)}catch(err){if(!/hei[cf]/i.test(f.type+f.name))throw err;URL.revokeObjectURL(u);u=URL.createObjectURL(await unheic(f));im=await read(u)}
 const s=Math.min(1,2400/Math.max(im.width,im.height)),c=document.createElement('canvas');
 c.width=Math.round(im.width*s);c.height=Math.round(im.height*s);c.getContext('2d').drawImage(im,0,0,c.width,c.height);
 clearTimeout(timer);cur=null;img=c;turn=0;spots=[];fix(false);fresh();strokes=[];part=false;sync();$('empty').hidden=$('mine').hidden=true;$('editor').hidden=false;$('msg').textContent='';set({blur:0});
 await new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r)));
-c.toBlob(b=>{if(img!==c||!b)return;curBlob=b;cur=Date.now();remember()},'image/jpeg',.9)}
+c.toBlob(b=>{if(img!==c||!b)return;curBlob=b;curTaken=taken;cur=Date.now();remember()},'image/jpeg',.9)}
 catch{alert('This photo couldn’t be opened (file: '+(f.name.split('.').pop()||'unknown')+'). Try a screenshot of it.')}
 finally{URL.revokeObjectURL(u);$('load').hidden=true}};
 
@@ -240,13 +267,13 @@ db.catch(()=>{});
 const run=async(mode,fn)=>{const d=await db;return new Promise((ok,no)=>{const t=d.transaction('photos',mode),q=fn(t.objectStore('photos'));t.oncomplete=()=>ok(q.result);t.onerror=t.onabort=no})};
 function later(){clearTimeout(timer);if(cur)timer=setTimeout(remember,700)}
 async function remember(){if(!cur)return;const k=document.createElement('canvas'),s=200/Math.max(cv.width,cv.height);k.width=cv.width*s;k.height=cv.height*s;k.getContext('2d').drawImage(cv,0,0,k.width,k.height);
- const rec={id:cur,blob:curBlob,thumb:k.toDataURL('image/jpeg',.7),v:{...v},turn,part,strokes:structuredClone(strokes),spots:structuredClone(spots)};
- try{await run('readwrite',s=>s.put(rec));const ids=await run('readonly',s=>s.getAllKeys());for(const id of ids.slice(0,-12))await run('readwrite',s=>s.delete(id));await plots()}catch{$('msg').textContent='Couldn’t keep this photo in Your Garden. Save it to your phone.'}}
-async function plots(){const all=await run('readonly',s=>s.getAll());$('none').hidden=!!all.length;$('plots').textContent='';
+ const rec={id:cur,taken:curTaken,blob:curBlob,thumb:k.toDataURL('image/jpeg',.7),v:{...v},turn,part,strokes:structuredClone(strokes),spots:structuredClone(spots)};
+ try{await run('readwrite',s=>s.put(rec));const ids=await run('readonly',s=>s.getAllKeys());for(const id of ids.slice(0,-100))await run('readwrite',s=>s.delete(id));await plots()}catch{$('msg').textContent='Couldn’t keep this photo in Your Garden. Save it to your phone.'}}
+async function plots(){const all=await run('readonly',s=>s.getAll());mems=[...all];show();$('none').hidden=!!all.length;$('plots').textContent='';
  for(const r of all.reverse()){const d=document.createElement('div'),o=document.createElement('button'),x=document.createElement('button'),i=new Image();i.src=r.thumb;i.alt='';o.append(i);o.setAttribute('aria-label','Open photo from '+new Date(r.id).toLocaleDateString());o.onclick=()=>reopen(r);x.textContent='Remove';
  x.onclick=async()=>{if(!confirm('Remove this photo from Your Garden?'))return;if(cur===r.id)cur=null;await run('readwrite',s=>s.delete(r.id));plots()};d.append(o,x);$('plots').append(d)}}
 async function reopen(r){const u=URL.createObjectURL(r.blob);try{const im=await read(u),c=document.createElement('canvas');c.width=im.width;c.height=im.height;c.getContext('2d').drawImage(im,0,0);
- clearTimeout(timer);img=c;curBlob=r.blob;cur=r.id;turn=r.turn;part=r.part;strokes=r.strokes;spots=r.spots||[];fix(false);fresh();$('empty').hidden=$('mine').hidden=true;$('editor').hidden=false;$('tips')?.replaceChildren();$('msg').textContent='';sync();set(r.v)}catch{alert('That photo couldn’t be reopened.')}finally{URL.revokeObjectURL(u)}}
+ clearTimeout(timer);img=c;curBlob=r.blob;cur=r.id;curTaken=r.taken||r.id;turn=r.turn;part=r.part;strokes=r.strokes;spots=r.spots||[];fix(false);fresh();$('empty').hidden=$('mine').hidden=true;$('editor').hidden=false;$('tips')?.replaceChildren();$('msg').textContent='';sync();set(r.v)}catch{alert('That photo couldn’t be reopened.')}finally{URL.revokeObjectURL(u)}}
 $('home').onclick=async()=>{clearTimeout(timer);await remember();cur=null;$('editor').hidden=true;$('empty').hidden=$('mine').hidden=false};
 plots().catch(()=>{$('mine').hidden=true});
 let whole=false;const fitting=()=>{$('shot').style.objectFit=whole?'contain':'cover';$('fit').textContent=whole?'Fill the frame':'Show whole photo'};
@@ -280,6 +307,103 @@ $('listen').onclick=async()=>{if(audio)return quiet();const mine=audio=new (wind
  catch{if(audio===mine){quiet();$('hear').textContent='The microphone isn’t available. Allow it in your browser settings and try again.'}}};
 $('leave').onclick=()=>{quiet();cancelAnimationFrame(frame);$('rave').hidden=true};
 document.addEventListener('visibilitychange',()=>{if(document.hidden&&audio)quiet()})})();
+const HUES=['#7db7e8','#e8559a','#4eb86a','#f4a6c1','#b06fd6','#f77f00','#e5383b','#f2b705','#8c6bd8','#d9661f','#9a5b3c','#2f9e9e'];
+let tick=0,month=new Date();month.setDate(1);
+const when=r=>new Date(r.taken||r.id),nice=d=>d.toLocaleDateString(undefined,{month:'long',day:'numeric',year:'numeric'});
+function show(){if(!$('cal').hidden)for(const b of $('days').querySelectorAll('button')){const l=mems.filter(r=>when(r).toDateString()===b.dataset.day),i=b.querySelector('img');i.hidden=!l.length;if(l.length){const r=l[tick%l.length];i.src=r.thumb;b.rec=r}else b.rec=null}}
+function calendar(){const y=month.getFullYear(),m=month.getMonth(),g=$('days');$('month').textContent=month.toLocaleDateString(undefined,{month:'long',year:'numeric'});g.textContent='';
+ for(const d of 'SMTWTFS'){const s=document.createElement('b');s.textContent=d;g.append(s)}
+ for(let i=0;i<month.getDay();i++)g.append(document.createElement('span'));
+ for(let d=1;d<=new Date(y,m+1,0).getDate();d++){const b=document.createElement('button'),day=new Date(y,m,d);b.dataset.day=day.toDateString();b.setAttribute('aria-label',nice(day));
+  b.innerHTML=`<span><svg viewBox="-50 -50 100 100" aria-hidden="true">${art('Classic',HUES[m])}</svg><img alt="" hidden></span>${d}`;
+  b.onclick=()=>chooseDay(day,b);g.append(b)}
+ show();mark()}
+$('calbtn').onclick=()=>{$('cal').hidden=false;calendar()};$('calclose').onclick=()=>$('cal').hidden=true;
+$('pm').onclick=()=>{month.setMonth(month.getMonth()-1);calendar()};$('nm').onclick=()=>{month.setMonth(month.getMonth()+1);calendar()};
+try{indexedDB.deleteDatabase('pictoral-memories')}catch{}
+setInterval(()=>{tick++;show()},3000);
+let rems=[],picked=null,rpic='';
+try{rems=JSON.parse(localStorage.getItem('pictoral-reminders'))||[]}catch{}
+const keepR=()=>{try{localStorage.setItem('pictoral-reminders',JSON.stringify(rems));return true}catch{return false}};
+const iso=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
+const at_=r=>new Date(r.date+'T'+r.time);
+function clockBee(urgent){return `<span class="nag${urgent?' hot':''}">${$('bee').innerHTML}<svg class="clk" viewBox="0 0 40 40" aria-hidden="true"><g stroke="#2a1838" stroke-width="3"><circle cx="9" cy="9" r="6" fill="#ffc53d"/><circle cx="31" cy="9" r="6" fill="#ffc53d"/><circle cx="20" cy="22" r="15" fill="${urgent?'#ff5a5f':'#fff'}"/><path d="M20 13v9l7 4" fill="none" stroke-linecap="round"/></g></svg></span>`}
+function mark(){for(const b of $('days').querySelectorAll('button')){b.querySelector('.nag')?.remove();const l=rems.filter(r=>at_(r).toDateString()===b.dataset.day);b.setAttribute('aria-label',nice(new Date(b.dataset.day))+(l.length?`, ${l.length} reminder`:''));if(l.length)b.querySelector('span').insertAdjacentHTML('beforeend',clockBee(l.some(r=>at_(r)-Date.now()<864e5)))}}
+function listR(){const box=$('remlist');box.textContent='';const l=rems.filter(r=>!picked||r.date===iso(picked)).sort((a,b)=>at_(a)-at_(b));
+ if(!l.length){box.textContent=picked?'No reminders on this day.':'No reminders yet.'}
+ for(const r of l){const d=document.createElement('div'),t=document.createElement('div');d.className='rem';if(r.pic){const i=new Image();i.src=r.pic;i.alt='Reminder picture';d.append(i)}
+  t.textContent=`${r.text} · ${nice(at_(r))}, ${at_(r).toLocaleTimeString(undefined,{hour:'numeric',minute:'2-digit'})}`;
+  const c=document.createElement('button'),x=document.createElement('button');c.textContent='Add to phone calendar';c.onclick=()=>ics(r);x.textContent='Delete';x.onclick=()=>{rems=rems.filter(o=>o!==r);keepR();listR();mark()};d.append(t,c,x);box.append(d)}}
+function chooseDay(day,b){picked=day;$('rdate').value=iso(day);$('dayphoto').hidden=!b.rec;$('dayphoto').onclick=()=>{$('cal').hidden=true;reopen(b.rec)};listR();$('rem').scrollIntoView({behavior:'smooth'})}
+function ics(r){const f=s=>s.replace(/[-:]/g,''),txt=r.text.replace(/[\\;,]/g,'\\$&');
+ const body=['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//Pictoral//EN','BEGIN:VEVENT','UID:'+r.id+'@pictoral','DTSTAMP:'+new Date().toISOString().replace(/[-:]|\.\d+/g,''),'DTSTART:'+f(r.date)+'T'+f(r.time)+'00','DURATION:PT15M','SUMMARY:'+txt,'BEGIN:VALARM','TRIGGER:PT0M','ACTION:DISPLAY','DESCRIPTION:'+txt,'END:VALARM','END:VEVENT','END:VCALENDAR'].join('\r\n');
+ const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([body],{type:'text/calendar'}));a.download='reminder.ics';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),10000)}
+$('rpic').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;const u=URL.createObjectURL(f);try{const im=await read(u),k=document.createElement('canvas'),s=Math.min(1,320/Math.max(im.width,im.height));k.width=im.width*s;k.height=im.height*s;k.getContext('2d').drawImage(im,0,0,k.width,k.height);rpic=k.toDataURL('image/jpeg',.75);$('rmsg').textContent='Picture added.'}catch{$('rmsg').textContent='That picture couldn’t be opened. Try a screenshot of it.'}finally{URL.revokeObjectURL(u)}};
+$('radd').onclick=()=>{unlock();try{if(window.Notification?.permission=='default')asked=Notification.requestPermission()}catch{}
+ const r={id:Date.now(),text:$('rtext').value.trim(),date:$('rdate').value,time:$('rtime').value,pic:rpic};if(!r.text||!r.date||!r.time){$('rmsg').textContent='Add a note, date and time first.';return}
+ rems.push(r);if(!keepR()){rems.pop();$('rmsg').textContent='Storage is full. Delete an old reminder and try again.';return}
+ picked=at_(r);month=new Date(picked.getFullYear(),picked.getMonth(),1);rpic='';$('rtext').value='';calendar();listR();confirmSet(r);$('rmsg').textContent='Reminder set. Add it to your phone calendar to be alerted when Pictoral is closed.'};
+$('calbtn').addEventListener('click',()=>{picked=null;$('dayphoto').hidden=true;listR()});
+let ac,buzz,ringing=null,asked;
+async function confirmSet(r){const when=nice(at_(r))+', '+at_(r).toLocaleTimeString(undefined,{hour:'numeric',minute:'2-digit'});
+ $('oktext').textContent='“'+r.text+'” is set for '+when+'.';$('oknote').textContent='';$('okay').hidden=false;$('okbtn').focus();
+ try{await asked}catch{}let sent=false;
+ if(window.Notification?.permission=='granted')try{const o={body:r.text+' · '+when,icon:'icon-192.png',tag:'set'+r.id},reg=await navigator.serviceWorker?.getRegistration();if(reg)await reg.showNotification('🐝 Reminder set',o);else new Notification('🐝 Reminder set',o);sent=true}catch{}
+ $('oknote').textContent=sent?'A notification was sent to confirm it.':'Phone notifications aren’t on, so only this message confirms it.'}
+$('okbtn').onclick=()=>$('okay').hidden=true;
+const unlock=()=>{try{ac||=new (window.AudioContext||window.webkitAudioContext)();if(ac.state!='running')ac.resume()}catch{}};
+for(const t of ['pointerdown','touchend'])addEventListener(t,unlock,{capture:true,passive:true});
+function beep(){navigator.vibrate?.([300,100,300]);if(!ac)return;for(const d of [0,.4]){const o=ac.createOscillator(),g=ac.createGain(),t=ac.currentTime+d;o.type='square';o.frequency.value=190;g.gain.value=.25;o.connect(g).connect(ac.destination);o.start(t);o.stop(t+.3)}}
+async function notify(r){if(window.Notification?.permission!='granted')return;const o={body:r.text+' · '+r.time,icon:'icon-192.png',tag:'r'+r.id};
+ try{const reg=await navigator.serviceWorker?.getRegistration();if(reg)await reg.showNotification('🐝⏰ Pictoral reminder',o);else new Notification('🐝⏰ Pictoral reminder',o)}catch{}}
+function sound(r){ringing=r;r.seen=true;r.snooze=0;keepR();$('apic').hidden=!r.pic;if(r.pic)$('apic').src=r.pic;$('atext').textContent=r.text;
+ $('awhen').textContent=nice(at_(r))+', '+at_(r).toLocaleTimeString(undefined,{hour:'numeric',minute:'2-digit'});$('alarm').hidden=false;$('astop').focus();unlock();beep();buzz=setInterval(beep,1200);notify(r)}
+function hush(){clearInterval(buzz);navigator.vibrate?.(0);$('alarm').hidden=true;ringing=null}
+function check(){if(ringing)return;const r=rems.find(r=>!r.seen&&(r.snooze||at_(r).getTime())<=Date.now());if(r)sound(r)}
+$('astop').onclick=hush;$('asnooze').onclick=()=>{ringing.seen=false;ringing.snooze=Date.now()+3e5;keepR();hush()};
+setInterval(check,1000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)check()});
+(()=>{const c=$('lane'),x=c.getContext('2d');let pins,ball,round,who,shot,me,bot,state,since,frame,wait;
+const rack=()=>{pins=[];for(let row=0;row<4;row++)for(let i=0;i<=row;i++)pins.push({x:180+(i-row/2)*34,y:140-row*28,vx:0,vy:0,r:9,m:1,down:false})};
+const park=()=>ball={x:180,y:440,vx:0,vy:0,r:17,m:5};
+function info(){$('score').textContent=`Round ${Math.min(round,5)} of 5 · You ${me} · Robo-Bug ${bot}`;$('roll').disabled=state=='rolling'||who==1&&state!='over';$('roll').textContent=state=='over'?'Play again':'Bowl'}
+function start(){clearTimeout(wait);round=1;who=shot=me=bot=0;state='aim';rack();park();$('call').textContent='Tap Bowl when the ball lines up.';info()}
+function throwBall(aim){ball.x=aim;ball.vx=(Math.random()-.5)*.8;ball.vy=-7.5;state='rolling';since=0;info()}
+function robot(){$('call').textContent='Robo-Bug is bowling…';wait=setTimeout(()=>throwBall(180+(Math.random()-.5)*(shot?130:90)),900)}
+function settle(){const n=pins.filter(p=>p.down&&!p.done).length;pins.forEach(p=>{if(p.down)p.done=true});const clear=pins.every(p=>p.done),bonus=clear?(shot?3:5):0;
+ if(who)bot+=n+bonus;else me+=n+bonus;
+ let text=(who?'Robo-Bug':'You')+(clear?(shot?' got a spare!':' got a STRIKE!'):` knocked down ${n}.`);
+ if(!clear&&!shot){shot=1;pins=pins.filter(p=>!p.done);pins.forEach(p=>{p.x=p.hx;p.y=p.hy;p.vx=p.vy=0})}
+ else{shot=0;who=1-who;if(!who)round++;rack()}
+ park();state=round>5?'over':'aim';if(state=='over')text=me>bot?'You win! 🏆':me<bot?'Robo-Bug wins! 🤖':'It’s a tie!';$('call').textContent=text;info();if(state=='aim'&&who)wait=setTimeout(robot,1100)}
+function step(){const all=[ball,...pins.filter(p=>!p.done)];for(const o of all){o.x+=o.vx;o.y+=o.vy;if(o!==ball){o.vx*=.96;o.vy*=.96}if(o.x<60+o.r||o.x>300-o.r){o.x=Math.max(60+o.r,Math.min(300-o.r,o.x));o.vx*=-.3}}
+ for(let i=0;i<all.length;i++)for(let j=i+1;j<all.length;j++){const a=all[i],b=all[j],dx=b.x-a.x,dy=b.y-a.y,d=Math.hypot(dx,dy)||1,over=a.r+b.r-d;if(over<=0)continue;const nx=dx/d,ny=dy/d,v=(a.vx-b.vx)*nx+(a.vy-b.vy)*ny;b.x+=nx*over;b.y+=ny*over;if(v>0){const k=1.8*v/(1/a.m+1/b.m);a.vx-=k*nx/a.m;a.vy-=k*ny/a.m;b.vx+=k*nx/b.m;b.vy+=k*ny/b.m}}
+ for(const p of pins)if(Math.hypot(p.x-p.hx,p.y-p.hy)>5)p.down=true}
+function circle(px,py,r,col){x.fillStyle=col;x.beginPath();x.arc(px,py,r,0,7);x.fill()}
+const INK='#2a1838',mate=new Image();mate.src='data:image/svg+xml,'+encodeURIComponent($('bee').innerHTML.trim().replace('<svg ','<svg xmlns="http://www.w3.org/2000/svg" width="200" height="160" '));
+function blob(px,py,rx,ry,col){x.fillStyle=col;x.strokeStyle=INK;x.lineWidth=2.5;x.beginPath();x.ellipse(px,py,rx,ry,0,0,7);x.fill();x.stroke()}
+function pin(p){x.save();x.translate(p.x,p.y);if(p.down)x.rotate(p.x<p.hx?-1.3:1.3);
+ x.fillStyle='#fff';x.strokeStyle=INK;x.lineWidth=2.5;x.beginPath();x.moveTo(-6,14);x.bezierCurveTo(-15,6,-10,-4,-5,-10);x.bezierCurveTo(-3,-14,-9,-24,0,-24);x.bezierCurveTo(9,-24,3,-14,5,-10);x.bezierCurveTo(10,-4,15,6,6,14);x.closePath();x.fill();x.stroke();
+ x.fillStyle='#e5383b';x.fillRect(-5,-12,10,3);x.fillRect(-5,-8,10,2);for(const e of [-3.5,3.5])circle(e,0,1.8,INK);x.beginPath();x.lineWidth=1.5;x.arc(0,3,3.5,.3,2.8);x.stroke();x.restore()}
+function bowlingBall(px,py,col){blob(px,py,17,17,col);x.save();x.translate(px,py);x.rotate(py/18);for(const [a,b] of [[-4,-7],[4,-7],[0,0]])circle(a,b,2.8,INK);x.restore();
+ x.strokeStyle='#fff';x.lineWidth=3;x.lineCap='round';x.beginPath();x.arc(px,py,12,3.4,4.3);x.stroke()}
+function robo(px,py,t){const bob=who?Math.sin(t/120)*5:Math.sin(t/500)*2;x.save();x.translate(px,py+bob);x.strokeStyle=INK;x.lineWidth=3;
+ for(const s of [-1,1]){for(const n of [2,14,26]){x.beginPath();x.moveTo(s*14,n);x.lineTo(s*27,n+7);x.stroke()}x.beginPath();x.moveTo(s*8,-32);x.lineTo(s*16,-48);x.stroke();blob(s*16,-49,4,4,'#ffc53d')}
+ blob(0,13,21,25,'#8fd3c8');x.beginPath();x.moveTo(0,-4);x.lineTo(0,37);x.stroke();for(const [a,b] of [[-10,8],[10,8],[-9,24],[9,24]])circle(a,b,3.5,'#e5383b');
+ blob(0,-19,20,16,'#cfd8e3');for(const s of [-1,1]){blob(s*8,-22,6,6,'#fff');circle(s*8-1,-21,2.8,INK)}x.lineWidth=2;x.strokeRect(-8,-13,16,5);x.beginPath();x.moveTo(0,-13);x.lineTo(0,-8);x.stroke();x.restore()}
+let last=0,left=0;
+function loop(t){left+=Math.min(100,t-last);last=t;while(left>16){left-=16;for(const p of pins)if(p.hx==null){p.hx=p.x;p.hy=p.y}
+  if(state=='rolling'){step();if(++since>150)settle()}else if(state=='aim'&&!who)ball.x=180+95*Math.sin(t/550)}
+ x.fillStyle='#4e9a51';x.fillRect(0,0,360,480);x.fillStyle='#d9a866';x.fillRect(60,0,240,480);x.fillStyle='#7a5230';x.fillRect(52,0,8,480);x.fillRect(300,0,8,480);
+ for(const p of pins.filter(p=>!p.done).sort((a,b)=>a.y-b.y))pin(p);
+ if(ball.y>-20)bowlingBall(ball.x,ball.y,who?'#e5383b':'#8e44c9');robo(330,95,t);x.drawImage(mate,2,420,56,45);
+ frame=requestAnimationFrame(loop)}
+$('bowlbtn').onclick=()=>{$('bowl').hidden=false;c.width=360;c.height=480;start();cancelAnimationFrame(frame);last=performance.now();left=0;frame=requestAnimationFrame(loop)};
+$('roll').onclick=()=>state=='over'?start():state=='aim'&&!who&&throwBall(ball.x);
+$('quit').onclick=()=>{clearTimeout(wait);cancelAnimationFrame(frame);$('bowl').hidden=true}})();
+$('post').onclick=async()=>{const c=document.createElement('canvas');paint(c,c.getContext('2d',{willReadFrequently:true}),2160,true);
+const bin=atob(c.toDataURL('image/jpeg',.92).split(',')[1]),f=new File([Uint8Array.from(bin,ch=>ch.charCodeAt(0))],'pictoral.jpg',{type:'image/jpeg'});
+if(!navigator.canShare?.({files:[f]})){$('msg').textContent='This browser can’t share photos. Tap Save photo, then upload it in Instagram or TikTok.';return}
+try{await navigator.share({files:[f]})}catch(e){if(e.name!='AbortError')$('msg').textContent='Sharing didn’t open. Tap Save photo, then upload it in the app.'}};
 $('save').hidden=false;
 $('save').onclick=()=>{$('msg').textContent='Preparing your photo…';
 const c=document.createElement('canvas');paint(c,c.getContext('2d',{willReadFrequently:true}),2400,true);
@@ -287,4 +411,13 @@ c.toBlob(async b=>{const f=new File([b],'pictoral.jpg',{type:'image/jpeg'});
 if(navigator.canShare?.({files:[f]})){try{await navigator.share({files:[f]});$('msg').textContent='';return}catch(e){if(e.name=='AbortError'){$('msg').textContent='';return}}}
 const l=document.createElement('a');l.href=URL.createObjectURL(f);l.download=f.name;l.click();setTimeout(()=>URL.revokeObjectURL(l.href),10000);$('msg').textContent='Photo downloaded.'},'image/jpeg',.92)};
 if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js');
+(()=>{const hd=document.getElementById('hand');let start=null,moved=false;
+const down=(x,y)=>{start=[x,y];moved=false};
+const move=(x,y)=>{if(!start)return;if(!moved&&Math.hypot(x-start[0],y-start[1])<8)return;moved=true;hd.removeAttribute('hidden');hd.style.left=x-2+'px';hd.style.top=y-72+'px'};
+const up=()=>{if(start&&!moved){const s=document.createElement('span');s.className='tap';s.setAttribute('aria-hidden','true');s.innerHTML='<svg viewBox="0 0 60 70" width="54" height="63"><path d="M18 40V10q0-7 6-7t6 7v20q2-5 8-3t4 6q4-3 8-1t3 6q5-1 6 5v10q-2 15-13 20H27q-8-4-12-13L7 46q-2-7 4-7t7 8Z" fill="#ffd9b8" stroke="#2a1838" stroke-width="3" stroke-linejoin="round"/></svg>';s.style.left=start[0]+'px';s.style.top=start[1]+'px';document.body.append(s);setTimeout(()=>s.remove(),600)}start=null;hd.setAttribute('hidden','')};
+const o={capture:true,passive:true};
+addEventListener('touchstart',e=>{if(e.touches.length==1)down(e.touches[0].clientX,e.touches[0].clientY);else moved=true},o);
+addEventListener('touchmove',e=>move(e.touches[0].clientX,e.touches[0].clientY),o);
+addEventListener('touchend',e=>{if(!e.touches.length)up()},o);addEventListener('touchcancel',()=>{start=null;hd.setAttribute('hidden','')},o);
+addEventListener('mousedown',e=>down(e.clientX,e.clientY),o);addEventListener('mousemove',e=>{if(e.buttons)move(e.clientX,e.clientY)},o);addEventListener('mouseup',up,o)})();
 </script></body></html>
