@@ -88,7 +88,8 @@ button,.pick,.b{font-family:Fraunces,Georgia,serif!important;font-weight:600!imp
 #compare .row{flex-wrap:wrap}#pair{display:grid;grid-template-columns:1fr 1fr;gap:8px}#pair figure{margin:0;text-align:center;min-width:0}#pair canvas{width:100%;height:auto;max-height:40vh;object-fit:contain}#pair figcaption{font-size:13px}
 #pair.wipe{grid-template-columns:1fr;position:relative;max-height:50vh;margin:auto}#pair.wipe figure{grid-area:1/1;min-height:0}#pair.wipe canvas{height:100%;max-height:50vh}#pair.wipe figcaption{display:none}
 header{flex-wrap:wrap}#signout{font-size:12px!important;padding:6px 10px}
-</style><link href="https://fonts.googleapis.com/css2?family=Fraunces:wght@600&display=swap" rel="stylesheet"></head><body><div id="load" role="status" hidden><p>Loading your photo…</p></div>
+.pick,.b{position:relative}
+</style><link href="https://fonts.googleapis.com/css2?family=Fraunces:wght@600&display=swap" rel="stylesheet"><style id="widecss">@media (min-width:900px){main{max-width:760px}main:has(#editor:not([hidden])){max-width:1280px}#editor:not([hidden]){display:grid;grid-template-columns:minmax(0,1fr) 420px;gap:24px;align-items:start}.colA{position:sticky;top:12px;min-width:0}.colB{min-width:0}#cv{max-height:calc(100vh - 110px)}.colB .row{flex-wrap:wrap}#hub,#shedgrid{grid-template-columns:repeat(3,1fr)}#shed>*{max-width:720px}}</style></head><body><div id="load" role="status" hidden><p>Loading your photo…</p></div>
 <div id="splash" aria-hidden="true"><svg viewBox="-50 -50 100 100"><g fill="#c2307a"><ellipse cy="-27" rx="17" ry="22" transform="rotate(0)"/><ellipse cy="-27" rx="17" ry="22" transform="rotate(72)"/><ellipse cy="-27" rx="17" ry="22" transform="rotate(144)"/><ellipse cy="-27" rx="17" ry="22" transform="rotate(216)"/><ellipse cy="-27" rx="17" ry="22" transform="rotate(288)"/></g><circle r="14" fill="#ffc53d"/></svg><b>Pictoral</b></div>
 <div id="mock" role="dialog" aria-label="Social preview" hidden><div id="frame"><img id="shot" alt="Your photo in the preview"><div id="chrome"></div></div><div class="row"><button id="fit">Show whole photo</button><button id="shut">Close</button></div></div>
 <div id="rave" role="dialog" aria-label="Bee Rave" hidden><canvas id="stage" aria-label="Bugs on a garden stage"></canvas><p id="hear" role="status"></p><div class="row"><button id="listen" class="main">Start listening</button><button id="leave">Close</button></div></div>
@@ -570,5 +571,6 @@ for(const n in PAGES)$('shedgrid').append(btn(n=='🧮 Calc'?'🧮 Calculator':n
 $('shedx').onclick=()=>$('shed').hidden=true;
 setInterval(()=>{const c=$('clock');if(c&&!$('shed').hidden){c.textContent=new Date().toLocaleTimeString();face($('clockc'),$('spane').querySelector('input[type=time]').value)}if(ringing)return;let changed=false;for(const r of rems)if(r.daily&&r.seen){const d=new Date(today()+'T'+r.time);if(d<=new Date())d.setDate(d.getDate()+1);r.date=iso(d);r.seen=false;changed=true}if(changed)keepR()},1000)})();
 </script>
+<script>(()=>{const ed=document.getElementById('editor'),a=document.createElement('div'),b=document.createElement('div');a.className='colA';b.className='colB';const kids=[...ed.children],cut=kids.findIndex(e=>e===document.getElementById('cv'));kids.forEach((e,i)=>(i<=cut?a:b).append(e));ed.append(a,b)})();</script>
 <script src="config.js"></script><script src="auth.js"></script>
 </body></html>
