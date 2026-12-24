@@ -1,0 +1,88 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover"><title>Doodle Studio · Pictoral</title>
+<link rel="manifest" href="manifest.json"><link rel="apple-touch-icon" href="icon-180.png">
+<script src="settings.js"></script>
+<style>
+:root{--bg:#f6f1fb;--card:#fff;--ink:#2a1838;--petal:#c2307a;--line:#e3d6ee;--on:#fff}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:16px Fraunces,Georgia,serif;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+header,main{max-width:640px;margin:auto;padding:8px 14px}header{display:flex;gap:10px;align-items:center;flex-wrap:wrap;padding-top:max(10px,env(safe-area-inset-top))}h1{font-size:22px;margin:0;flex:1}
+button,a.b{font:inherit;font-weight:600;font-size:15px;border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:99px;padding:9px 14px;text-decoration:none;flex:none}
+button.on{background:var(--petal);color:var(--on)}button:disabled{opacity:.4}
+.row{display:flex;gap:6px;overflow-x:auto;padding:4px 0;align-items:center}
+#paper{display:block;width:auto;max-width:100%;max-height:56vh;margin:auto;aspect-ratio:4/5;border-radius:14px;touch-action:none;box-shadow:0 2px 14px #0002}
+.sw{width:34px;height:34px;padding:0;border:2px solid var(--line)}.sw.on{outline:3px solid var(--petal)}
+input[type=color]{flex:none;width:40px;height:34px;border:0;background:none;padding:0}
+label{display:flex;gap:10px;align-items:center}label input{flex:1;accent-color:var(--petal)}
+#gallery{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}#gallery div{display:flex;flex-direction:column;gap:4px}#gallery img{width:100%;border-radius:10px;border:1px solid var(--line)}
+</style></head><body>
+<header><h1>🖍️ Doodle Studio</h1><a class="b" href="index.html">Home</a></header>
+<main>
+<div class="row"><button id="undo">↶ Undo</button><button id="redo">↷ Redo</button><button id="clear">Clear</button><button id="fresh">New page</button></div>
+<canvas id="paper" width="1080" height="1350" aria-label="Drawing page"></canvas>
+<div class="row" id="brushes"></div>
+<div class="row" id="colors"></div>
+<label><span>Size</span><input type="range" id="size" min="3" max="90" value="18"></label>
+<p><b>Mandala mirror</b></p><div class="row" id="mirror"></div>
+<p><b>Paper</b></p><div class="row" id="papers"></div>
+<div class="row"><button id="save" class="on">Save picture</button><button id="edit">Open in photo editor</button><button id="keep">Add to my sketchbook</button></div>
+<p id="msg" role="status"></p>
+<h2>My sketchbook</h2><div id="gallery"></div>
+</main>
+<script>
+const $=id=>document.getElementById(id),cv=$('paper'),cx=cv.getContext('2d'),W=1080,H=1350;
+const el=(t,p={},...k)=>{const e=Object.assign(document.createElement(t),p);e.append(...k);return e},btn=(t,fn,c='')=>el('button',{type:'button',textContent:t,onclick:fn,className:c});
+try{const t=JSON.parse(localStorage.getItem('pictoral-theme'));const T={Meadow:['#eef8ea','#fff','#173019','#2f8a3d','#cfe6c8'],Ocean:['#eaf5fd','#fff','#0f2438','#1b6fb8','#c9e0f2'],Sunshine:['#fff8e1','#fff','#33260a','#b36b00','#f1dfa8'],Midnight:['#161122','#231a33','#f3ecfb','#ff6fae','#3b2d55']}[t];if(T)['--bg','--card','--ink','--petal','--line'].forEach((k,i)=>document.documentElement.style.setProperty(k,T[i]))}catch{}
+const COLORS=['#e8559a','#e5383b','#f77f00','#ffd400','#2f8a3d','#1b6fb8','#8c44c9','#000000','#ffffff'];
+let strokes=[],gone=[],brush='pen',color=COLORS[0],mirror=1,paper='#ffffff',live=null,id=Date.now();
+function hash(n){const q=Math.sin(n*12.9898)*43758.5453;return q-Math.floor(q)}
+function flower(g,x,y,r,col,a){g.save();g.translate(x,y);g.rotate(a);g.fillStyle=col;for(let i=0;i<5;i++){g.rotate(Math.PI*2/5);g.beginPath();g.ellipse(0,-r*.55,r*.36,r*.55,0,0,7);g.fill()}g.fillStyle='#ffc53d';g.beginPath();g.arc(0,0,r*.3,0,7);g.fill();g.restore()}
+// draws piece i of a stroke; the same stroke always looks the same, so undo can redraw it
+function piece(s,i){const p=s.pts[i],a=s.pts[i-1]||p,z=s.size;
+ for(let m=0;m<s.m;m++)for(const flip of s.m>1?[1,-1]:[1]){cx.save();cx.translate(W/2,H/2);cx.rotate(m*Math.PI*2/s.m);cx.scale(flip,1);cx.translate(-W/2,-H/2);
+  cx.lineCap=cx.lineJoin='round';cx.strokeStyle=cx.fillStyle=s.c;cx.globalCompositeOperation=s.b=='eraser'?'destination-out':'source-over';
+  const d=Math.hypot(p[0]-a[0],p[1]-a[1]),line=w=>{cx.lineWidth=w;cx.beginPath();cx.moveTo(a[0],a[1]);cx.lineTo(p[0]+.01,p[1]);cx.stroke()};
+  if(s.b=='pen'||s.b=='eraser')line(s.b=='eraser'?z*2:z);
+  else if(s.b=='brush')line(Math.max(z*.35,z*1.8-d*.5));
+  else if(s.b=='rainbow'){cx.strokeStyle=`hsl(${(i*7)%360},90%,55%)`;line(z)}
+  else if(s.b=='neon'){cx.shadowColor=s.c;cx.shadowBlur=z*1.6;line(z);cx.shadowBlur=0;cx.strokeStyle='#ffffffd0';line(z*.35)}
+  else if(s.b=='spray')for(let k=0;k<14;k++){const t=hash(s.seed+i*31+k)*7,r=Math.sqrt(hash(s.seed+i*17+k*5))*z*2;cx.fillRect(p[0]+r*Math.cos(t),p[1]+r*Math.sin(t),3,3)}
+  else if(s.b=='vine'){cx.strokeStyle='#3f8f45';line(Math.max(3,z*.35));const n=hash(s.seed+i);
+   if(i%3==0){cx.fillStyle='#57a85a';cx.beginPath();cx.ellipse(p[0]+(n>.5?z:-z)*.7,p[1],z*.8,z*.36,n*6,0,7);cx.fill()}if(i%9==4)flower(cx,p[0],p[1],z*(1+n),s.c,n*6)}
+  else if(s.b=='stamp')flower(cx,p[0],p[1],z*1.6+hash(s.seed+i)*z,s.c,hash(s.seed+i*3)*6);
+  cx.restore();if(s.m==1)break}}
+function redraw(){cx.clearRect(0,0,W,H);for(const s of strokes)for(let i=0;i<s.pts.length;i++)piece(s,i);buttons()}
+function buttons(){$('undo').disabled=!strokes.length;$('redo').disabled=!gone.length;cv.style.background=paper}
+const point=e=>{const r=cv.getBoundingClientRect();return[Math.round((e.clientX-r.left)*W/r.width),Math.round((e.clientY-r.top)*H/r.height)]};
+function add(p){const last=live.pts[live.pts.length-1],gap=live.b=='stamp'?live.size*4:live.b=='vine'?18:2;if(last&&Math.hypot(p[0]-last[0],p[1]-last[1])<gap)return;live.pts.push(p);piece(live,live.pts.length-1)}
+cv.onpointerdown=e=>{if(live)return;cv.setPointerCapture(e.pointerId);live={b:brush,c:color,size:+$('size').value,m:mirror,seed:Math.random()*999|0,pts:[],id:e.pointerId};strokes.push(live);gone=[];add(point(e))};
+cv.onpointermove=e=>{if(live?.id===e.pointerId)add(point(e))};
+cv.onpointerup=cv.onpointercancel=e=>{if(live?.id!==e.pointerId)return;live=null;buttons();draft()};
+function draft(){try{localStorage.setItem('pictoral-draft',JSON.stringify({id,paper,strokes}))}catch{}}
+$('undo').onclick=()=>{if(strokes.length){gone.push(strokes.pop());redraw();draft()}};
+$('redo').onclick=()=>{if(gone.length){strokes.push(gone.pop());redraw();draft()}};
+$('clear').onclick=()=>{if(!strokes.length||!confirm('Clear this page?'))return;gone=strokes.reverse();strokes=[];redraw();draft()};
+$('fresh').onclick=()=>{if(strokes.length&&!confirm('Start a new page? Add this one to your sketchbook first if you want to keep it.'))return;strokes=[];gone=[];id=Date.now();redraw();draft()};
+function picker(box,list,get,put){const marks=()=>{for(const b of $(box).children)b.classList.toggle('on',b.dataset.k===String(get()))};
+ for(const [k,label,style] of list){const b=btn(label,()=>{put(k);marks()},style?'sw':'');b.dataset.k=k;if(style){b.style.background=style;b.setAttribute('aria-label',k)}$(box).append(b)}marks();return marks}
+picker('brushes',[['pen','✏️ Pen'],['brush','🖌️ Brush'],['neon','💡 Neon'],['rainbow','🌈 Rainbow'],['vine','🌿 Flower vine'],['stamp','🌸 Flower stamp'],['spray','💨 Spray'],['eraser','🧽 Eraser']],()=>brush,k=>brush=k);
+const colorMarks=picker('colors',COLORS.map(c=>[c,'',c]),()=>color,k=>color=k);
+const own=el('input',{type:'color',value:color});own.setAttribute('aria-label','Any color');own.oninput=()=>{color=own.value;colorMarks()};$('colors').append(own);
+picker('mirror',[[1,'Off'],[2,'2×'],[4,'4×'],[6,'6×'],[8,'8×']],()=>mirror,k=>mirror=k);
+const paperMarks=picker('papers',['#ffffff','#fff3e0','#ffe3ef','#e6f4e1','#e3f0ff','#161122'].map(c=>[c,'',c]),()=>paper,k=>{paper=k;buttons();draft()});
+function flat(k=1){const c=el('canvas',{width:W*k,height:H*k}),g=c.getContext('2d');g.fillStyle=paper;g.fillRect(0,0,c.width,c.height);g.drawImage(cv,0,0,c.width,c.height);return c}
+$('save').onclick=()=>{const bin=atob(flat().toDataURL('image/png').split(',')[1]),f=new File([Uint8Array.from(bin,c=>c.charCodeAt(0))],'doodle.png',{type:'image/png'});
+ const down=()=>{const a=el('a',{href:URL.createObjectURL(f),download:'doodle.png'});a.click();setTimeout(()=>URL.revokeObjectURL(a.href),10000)};
+ if(navigator.canShare?.({files:[f]}))navigator.share({files:[f]}).catch(e=>{if(e.name!='AbortError')down()});else down()};
+$('edit').onclick=()=>{try{sessionStorage.setItem('pictoral-handoff',flat().toDataURL('image/png'))}catch{$('msg').textContent='This drawing is too big to hand over. Save it, then upload it.';return}draft();location.href='index.html'};
+let book=[];try{book=JSON.parse(localStorage.getItem('pictoral-sketchbook'))||[]}catch{}
+const store=list=>{try{localStorage.setItem('pictoral-sketchbook',JSON.stringify(list));book=list;return true}catch{$('msg').textContent='Your sketchbook is full. Delete an old drawing first.';return false}};
+function gallery(){const g=$('gallery');g.textContent='';if(!book.length)g.textContent='Drawings you add show up here.';
+ for(const d of book){const im=el('img',{src:d.thumb,alt:'Saved drawing'});im.onclick=()=>{draft_(d);$('msg').textContent='Opened from your sketchbook.';scrollTo(0,0)};
+  g.append(el('div',{},im,btn('Delete',()=>{if(confirm('Delete this drawing?')){store(book.filter(o=>o!==d));gallery()}})))}}
+function draft_(d){id=d.id;paper=d.paper;strokes=structuredClone(d.strokes);gone=[];paperMarks();redraw();draft()}
+$('keep').onclick=()=>{if(!strokes.length){$('msg').textContent='Draw something first.';return}const d={id,paper,strokes:structuredClone(strokes),thumb:flat(.2).toDataURL('image/jpeg',.7)};
+ if(store([d,...book.filter(o=>o.id!==id)])){gallery();$('msg').textContent='Added to your sketchbook.'}};
+try{const d=JSON.parse(localStorage.getItem('pictoral-draft'));if(d)draft_(d)}catch{}
+redraw();gallery();
+</script>
+<script src="config.js"></script><script src="auth.js"></script>
+</body></html>
